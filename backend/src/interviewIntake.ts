@@ -124,9 +124,6 @@ export async function processInterviewSubmission(input: {
         : [];
       const companyTagPreviouslyPresent = matched.companies.some((name) => normalize(name) === normalize(input.company));
       const updated = await prisma.$transaction(async (tx) => {
-        if (!companyTagPreviouslyPresent) {
-          await tx.$executeRaw`UPDATE "Question" SET companies = array_append(companies, ${input.company}) WHERE id = ${matched.id} AND NOT (${input.company} = ANY(companies))`;
-        }
         const question = await tx.question.update({
           where: { id: matched.id },
           data: {
@@ -143,7 +140,7 @@ export async function processInterviewSubmission(input: {
           seniority: input.seniority || null, round: input.round || null, region: input.region || null,
           interviewDate: input.interviewDate || null, reportedDetails: input.details.trim(), tags, attachmentPaths: paths,
           submittedById: input.userId, questionId: matched.id, status: "PENDING_REVIEW",
-          companyTagApplied: !companyTagPreviouslyPresent, companyTagPreviouslyPresent,
+          companyTagApplied: false, companyTagPreviouslyPresent,
         } });
         return { question, evidenceRecord };
       });

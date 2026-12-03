@@ -278,7 +278,7 @@ app.get("/api/prep-plans/:id", requireAuth, async (c) => {
 
 app.get("/api/admin/prep/interview-evidence", async (c) => {
   const status = c.req.query("status") === "APPROVED" ? "APPROVED" : "PENDING_REVIEW";
-  const evidence = await prisma.interviewEvidence.findMany({ where: { status }, orderBy: { createdAt: "desc" }, take: 100, include: { question: { select: { id: true, title: true, description: true, companies: true } }, stagedQuestion: { select: { id: true, title: true, description: true, status: true } } } });
+  const evidence = await prisma.interviewEvidence.findMany({ where: { status, questionId: { not: null } }, orderBy: { createdAt: "desc" }, take: 100, include: { question: { select: { id: true, title: true, description: true, companies: true } } } });
   return c.json({ evidence });
 });
 
@@ -335,16 +335,23 @@ app.patch("/api/admin/prep/interview-evidence/:id", verifyBrowserOrigin, require
   if (!['APPROVED', 'REJECTED'].includes(body.status)) return c.json({ error: "Set status to APPROVED or REJECTED" }, 400);
   const evidence = await prisma.interviewEvidence.findUnique({ where: { id: c.req.param("id") }, include: { question: true } });
   if (!evidence) return c.json({ error: "Evidence not found" }, 404);
-  await prisma.$transaction(async (tx) => {
-    await tx.interviewEvidence.update({ where: { id: evidence.id }, data: { status: body.status, reviewNote: typeof body.reviewNote === "string" ? body.reviewNote.slice(0, 500) : null, reviewedAt: new Date() } });
+  const reviewed = await prisma.$transaction(async (tx) => {
+    const claim = await tx.interviewEvidence.updateMany({
+      where: { id: evidence.id, status: "PENDING_REVIEW" },
+      data: { status: body.status, companyTagApplied: false, reviewNote: typeof body.reviewNote === "string" ? body.reviewNote.slice(0, 500) : null, reviewedAt: new Date() },
+    });
+    if (!claim.count) return false;
     if (body.status === "REJECTED" && evidence.questionId && evidence.companyTagApplied && !evidence.companyTagPreviouslyPresent) {
       const otherApproved = await tx.interviewEvidence.count({ where: { id: { not: evidence.id }, questionId: evidence.questionId, status: "APPROVED", company: { equals: evidence.company, mode: "insensitive" } } });
       if (!otherApproved) await tx.$executeRaw`UPDATE "Question" SET companies = ARRAY(SELECT company_name FROM unnest(companies) AS company_name WHERE lower(company_name) <> lower(${evidence.company})) WHERE id = ${evidence.questionId}`;
     }
     if (body.status === "APPROVED" && evidence.questionId && !evidence.companyTagPreviouslyPresent) {
-      await tx.$executeRaw`UPDATE "Question" SET companies = array_append(companies, ${evidence.company}) WHERE id = ${evidence.questionId} AND NOT EXISTS (SELECT 1 FROM unnest(companies) existing WHERE lower(existing) = lower(${evidence.company}))`;
+      const applied = await tx.$executeRaw`UPDATE "Question" SET companies = array_append(companies, ${evidence.company}) WHERE id = ${evidence.questionId} AND NOT EXISTS (SELECT 1 FROM unnest(companies) existing WHERE lower(existing) = lower(${evidence.company}))`;
+      if (applied > 0) await tx.interviewEvidence.update({ where: { id: evidence.id }, data: { companyTagApplied: true } });
     }
+    return true;
   });
+  if (!reviewed) return c.json({ error: "Evidence has already been reviewed" }, 409);
   return c.json({ success: true });
 });
 

@@ -2,10 +2,10 @@
 
 Students who are logged in can use `/share-interview-question` to submit a company, their recollection, topic tags, and up to three screenshots. The API asks Groq's vision model to format the report as a question. It compares the formatted title to the current question bank:
 
-- A confident match adds the company to that existing question and records private submission evidence in question metadata.
+- A confident match records private submission evidence for the existing question. The company tag is added only after an admin approves that evidence.
 - Otherwise, the formatted question is created in the existing `STAGED` queue for maintainer review.
 
-Admins sign in separately at `/admin/login`. The admin dashboard at `/admin/interview-review` shows the staged question queue, matched interview evidence awaiting approval, and registered users. Admin APIs require an admin account session; student sessions cannot access them. Approval creates the public question and includes the submitted company tag. Rejection removes the staged record and its screenshot objects.
+Admins sign in separately at `/admin/login`. The admin dashboard at `/admin/interview-review` shows the staged question queue, matched interview evidence awaiting approval, and registered users. Admin APIs require an admin account session; student sessions cannot access them. Approving matched evidence adds the company tag to its existing question. Approving a new staged question publishes it with the company tag; rejecting a staged item removes it and its screenshot objects.
 
 Create or promote an admin account by setting `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_USERNAME`, and `ADMIN_BOOTSTRAP_PASSWORD` in the backend's private `.env` file, then run `npm run create-admin` from `backend/`. The password must be 12–128 characters. This command hashes the password and creates the admin user, or promotes the matching existing user. Admin bootstrap variables are not used for student signup and can be removed after the account is created.
 
