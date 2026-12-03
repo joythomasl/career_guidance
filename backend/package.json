@@ -6,6 +6,8 @@
     "build": "npx prisma generate && tsc",
     "test:unit": "node --import tsx src/moodleXmlBuilder.test.ts && node --import tsx src/embeddingService.test.ts && node --import tsx --test src/security.test.ts",
     "seed:prep": "tsx prisma/seedPrepCatalog.ts",
+    "import:skill-maps": "tsx prisma/importSkillMaps.ts",
+    "import:esco-skill-maps": "tsx prisma/importEscoSkillMaps.ts",
     "create-admin": "tsx prisma/createAdmin.ts",
     "import:question-bank": "tsx prisma/importQuestionBank.ts",
     "test": "npm run test:unit",
