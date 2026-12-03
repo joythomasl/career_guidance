@@ -1,0 +1,51 @@
+name: Nightly question feeder
+
+on:
+  schedule:
+    - cron: "30 18 * * *"
+  workflow_dispatch:
+    inputs:
+      question_limit:
+        description: LeetCode question limit
+        required: false
+        default: "10"
+        type: string
+      theory_limit:
+        description: Theory question limit
+        required: false
+        default: "8"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-question-feeder
+  cancel-in-progress: false
+
+jobs:
+  scrape-and-submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FEEDER_API_URL: ${{ secrets.FEEDER_API_URL }}
+      SCRAPER_API_TOKEN: ${{ secrets.SCRAPER_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scraper/requirements.txt
+      - name: Install scraper dependencies
+        run: python -m pip install -r scraper/requirements.txt
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          test -n "$FEEDER_API_URL" || { echo "FEEDER_API_URL secret is required"; exit 1; }
+          test -n "$SCRAPER_API_TOKEN" || { echo "SCRAPER_API_TOKEN secret is required"; exit 1; }
+      - name: Fetch and submit questions
+        env:
+          QUESTION_LIMIT: ${{ inputs.question_limit || '10' }}
+          THEORY_LIMIT: ${{ inputs.theory_limit || '8' }}
+        run: python scraper/nightly_feeder.py "$QUESTION_LIMIT" "$THEORY_LIMIT"
