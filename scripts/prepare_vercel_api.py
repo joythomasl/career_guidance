@@ -31,9 +31,10 @@ def main() -> None:
         copy_file(ROOT / "frontend" / "public" / name, output / "frontend" / "public" / name)
 
     copy_file(ROOT / "api" / "index.py", output / "api" / "index.py")
-    copy_file(ROOT / "requirements.txt", output / "requirements.txt")
-    copy_file(ROOT / ".python-version", output / ".python-version")
-    copy_file(ROOT / "vercel.placement.json", output / "vercel.json")
+    copy_file(ROOT / "backend" / "requirements.txt", output / "requirements.txt")
+    (output / "pyproject.toml").write_text(
+        '[tool.vercel]\nentrypoint = "backend.main:app"\n', encoding="utf-8",
+    )
     print(f"Prepared public-only API bundle at {output}")
 
 

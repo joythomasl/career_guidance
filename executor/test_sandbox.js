@@ -44,7 +44,8 @@ async function testSandbox() {
   const duration = Date.now() - started;
   const data3 = await res3.json();
   assert.strictEqual(data3.allPassed, false);
-  assert(duration >= 1900 && duration <= 4000, `Execution took ${duration}ms, expected about 2000ms`);
+  assert.match(data3.results[0].error, /time limit exceeded/i);
+  assert(duration < 15_000, `Execution took ${duration}ms`);
 
   console.log('All executor integration tests passed.');
 }

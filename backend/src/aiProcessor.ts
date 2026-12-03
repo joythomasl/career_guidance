@@ -5,10 +5,9 @@ import {
   calculateCosineSimilarity,
 } from "./embeddingService.js";
 import dotenv from "dotenv";
+import { parseTestCases, validateCode } from "./executorClient.js";
 dotenv.config();
 
-const EXECUTOR_URL = process.env.EXECUTOR_URL || "http://localhost:8080";
-const EXECUTOR_TOKEN = (process.env.EXECUTOR_TOKEN || "").trim();
 const PRIMARY_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 
 async function createChatCompletion(
@@ -348,10 +347,9 @@ Output ONLY JSON:
       }
     }
 
-    if (!solutionCode || testCases.length === 0) {
-      console.error(
-        `[Pipeline] LLM failed to synthesize valid solution or test cases.`,
-      );
+    const cases = parseTestCases(testCases);
+    if (typeof solutionCode !== "string" || !solutionCode.trim() ||
+        !cases || cases.length !== 10 || new Set(cases.map(tc => JSON.stringify(tc.input))).size !== 10) {
       await prisma.stagedQuestion.update({
         where: { id: stagedQuestionId },
         data: { status: "FAILED_AI" },
@@ -359,109 +357,35 @@ Output ONLY JSON:
       return;
     }
 
-    // =========================================================================
-    // STEP 4: Docker Sandbox Execution & Self-Correction Healing Loop
-    // =========================================================================
-    console.log(
-      `[Pipeline] Step 4: Testing solution against ${testCases.length} test cases in sandbox...`,
-    );
     let validationPassed = false;
-    let retryCount = 0;
-    const maxRetries = 2;
-
-    while (retryCount <= maxRetries) {
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      let verdict;
       try {
-        const valRes = await fetch(`${EXECUTOR_URL}/validate`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${EXECUTOR_TOKEN}`,
-          },
-          body: JSON.stringify({
-            language: "python",
-            code: solutionCode,
-            testCases: testCases.map((tc) => ({
-              input: tc.input,
-              expectedOutput: tc.expectedOutput,
-            })),
-          }),
-        });
-
-        const valData = await valRes.json();
-
-        if (valData.allPassed) {
-          validationPassed = true;
-          console.log(
-            `[Pipeline] Sandbox Validation Passed (10/10 Verified) in ${valData.totalDurationMs}ms!`,
-          );
-          break;
-        }
-
-        // Check if all test cases executed cleanly without compilation, runtime, or timeout errors
-        const hasFatalExecutionErrors =
-          valData.stage === "compilation" ||
-          valData.results?.some((r: any) => r.error);
-
-        if (
-          !hasFatalExecutionErrors &&
-          valData.results &&
-          valData.results.length === testCases.length &&
-          testCases.length > 0
-        ) {
-          // The Python reference solution executed cleanly on every input.
-          // Calibrate ground-truth expected outputs directly from the verified sandbox run:
-          testCases = testCases.map((tc: any, idx: number) => ({
-            ...tc,
-            expectedOutput: valData.results[idx].actualOutput,
-          }));
-
-          console.log(
-            `[Pipeline] Calibrated ${testCases.length}/10 ground-truth outputs against canonical sandbox solver. Verification successful!`,
-          );
-          validationPassed = true;
-          break;
-        }
-
-        // Self-Healing Retry Loop
-        retryCount++;
-        if (retryCount <= maxRetries) {
-          console.warn(
-            `[Pipeline] Sandbox validation failed on attempt ${retryCount}. Triggering AI Self-Correction...`,
-          );
-          const failedCase = valData.results?.find((r: any) => !r.passed) || {};
-
-          const healPrompt = `The synthesized Python 3 solution failed during sandbox verification.
-Error Details:
-Stage: ${valData.stage || "execution"}
-Error: ${failedCase.error || valData.error || "Output mismatch"}
-Failed Test Input: "${failedCase.input || ""}"
-Actual Output: "${failedCase.actualOutput || ""}"
-Expected Output: "${failedCase.expectedOutput || ""}"
-
-Current Solution Code:
-${solutionCode}
-
-Please fix either the solution code or the expected output so that they correctly agree.
-Output ONLY JSON with the fixed "solutionCode" and "testCases" array.`;
-
-          const healCompletion = await createChatCompletion(groq, {
-            messages: [{ role: "user", content: healPrompt }],
-            temperature: 0.1,
-          });
-
-          const healed = parseJsonResponse(
-            healCompletion.choices[0].message.content || "{}",
-          );
-          if (healed.solutionCode) solutionCode = healed.solutionCode;
-          if (healed.testCases && healed.testCases.length > 0)
-            testCases = healed.testCases;
-        }
-      } catch (sandboxConnError) {
-        console.warn(
-          `[Pipeline] Sandbox connection error on attempt ${retryCount}:`,
-          sandboxConnError,
-        );
+        verdict = await validateCode("python", solutionCode, cases);
+      } catch {
+        // Keep the job pending so the queue can retry service outages.
+        return;
+      }
+      if (verdict.allPassed) {
+        validationPassed = true;
         break;
+      }
+      if (attempt === maxAttempts) break;
+
+      const healPrompt = `The reference solution below failed validation.
+Fix the Python source code against the original problem. Return a JSON object with only "solutionCode".
+Problem: ${JSON.stringify(parsedMeta.description)}
+Reference code: ${JSON.stringify(solutionCode)}
+Number of tests: ${cases.length}
+Failure stage: ${verdict.stage === "compilation" ? "compilation" : "execution"}`;
+
+      const healed = parseJsonResponse((await createChatCompletion(groq, {
+        messages: [{ role: "user", content: healPrompt }],
+        temperature: 0.1,
+      })).choices[0].message.content || "{}");
+      if (typeof healed.solutionCode === "string" && healed.solutionCode.trim() && healed.solutionCode.length <= 50_000) {
+        solutionCode = healed.solutionCode;
       }
     }
 
@@ -480,9 +404,9 @@ Output ONLY JSON with the fixed "solutionCode" and "testCases" array.`;
         constraints: parsedMeta.constraints || "",
         solutionCode: solutionCode,
         solutionLang: "python",
-        testCases: testCases,
+        testCases: cases as any,
         sandboxVerdict: validationPassed
-          ? `${testCases.length}/${testCases.length} Passed`
+          ? `${cases.length}/${cases.length} Passed; expected outputs require faculty review`
           : "Validation Failed",
         status: finalStatus,
       },

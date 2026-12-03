@@ -51,8 +51,8 @@ function testMoodleXml() {
     "Must contain coderunner question type",
   );
   assert(
-    xml.includes("<![CDATA[Two Sum Problem]]>"),
-    "Must escape title in CDATA",
+    xml.includes("<text>Two Sum Problem</text>"),
+    "Must serialize the title as XML text",
   );
   assert(
     xml.includes("<coderunnertype>python3</coderunnertype>"),
@@ -63,7 +63,18 @@ function testMoodleXml() {
     "First sample test case should be marked as example",
   );
 
-  console.log("✅ All Moodle CodeRunner XML Unit Tests Passed Successfully!");
+  const escaped = buildMoodleCodeRunnerXml([{
+    id: "boundary", title: "A & B ]]> C", description: "<p>Expected formatting</p>",
+    category: "A -- B", subtopic: "A & B",
+    testCases: [{ input: "line ]]> &", expectedOutput: "1 < 2" }],
+  }]);
+  assert(escaped.includes("<text>A &amp; B ]]&gt; C</text>"));
+  assert(escaped.includes("<text>line ]]&gt; &amp;</text>"));
+  assert(escaped.includes("<text>1 &lt; 2</text>"));
+  assert(escaped.includes("<text>&lt;p&gt;Expected formatting&lt;/p&gt;</text>"));
+  assert(!escaped.includes("<!-- Category:"));
+
+  console.log("Moodle CodeRunner XML tests passed");
 }
 
 testMoodleXml();

@@ -158,7 +158,7 @@ All examples use GET. Start FastAPI before opening the local links.
 | `JWT_SECRET`, `CORS_ORIGINS` | Account service configuration |
 | `GROQ_API_KEY` | Server-side AI processing |
 
-The [frontend guide](frontend/README.md) covers API overrides and preview builds. The [backend guide](backend/README.md) covers Prisma setup and tests. The extended service includes Groq processing and Moodle XML utilities. Keep credentials, private solutions and hidden tests outside public assets.
+The [deployment guide](docs/VERCEL_DEPLOYMENT.md) covers API origins, the PostgreSQL upgrade, and isolated execution. The extended service includes Groq processing and Moodle XML utilities. Keep credentials, private solutions and hidden tests outside public assets.
 
 </details>
 
@@ -184,7 +184,7 @@ For a manual smoke test, open Career Compass, select a role, inspect a roadmap a
 
 - **Refresh practice content** using the [scraper runbook](docs/SCRAPER_RUNBOOK.md). Review generated questions and company tags before publishing.
 - **Deploy the interface and placement API** using the [Vercel guide](docs/VERCEL_DEPLOYMENT.md). Set the frontend API origin and allow the deployed frontend origin on the API.
-- **Enable submissions separately.** The public API bundle can return HTTP 503 for execution requests when the executor and private test store are unavailable.
+- **Enable submissions separately.** Follow the [isolated executor setup](docs/VERCEL_DEPLOYMENT.md#isolated-executor) and supply the private test bank only to the placement API. Execution returns HTTP 503 when isolation or the private bank is unavailable.
 
 ## Contributing
 
