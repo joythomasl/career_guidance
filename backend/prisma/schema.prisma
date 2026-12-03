@@ -84,8 +84,27 @@ model User {
   attendedContests Int     @default(0)
 
   submissions Submission[] // Relation to track solved problems
+  accountSessions AccountSession[]
 
   @@index([email])
+}
+
+model AccountSession {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 model Question {
@@ -96,7 +115,8 @@ model Question {
   difficulty  String       @default("Medium") // Easy, Medium, Hard
   title       String
   description String
-  testCases   Json?    
+  testCases   Json?
+  gradingReviewedAt DateTime?
   metadata    Json?        // For expected_keywords, scoring_rubric, detailed_answer
   companies   String[]     @default([]) // Companies that asked this question
   submissions Submission[] // Relation to track who solved it
@@ -110,6 +130,7 @@ model Submission {
   userId      String
   questionId  String
   status      String   // e.g., "Pass", "Fail", "Evaluated"
+  gradedAt    DateTime?
   score       Int?     // For theory questions out of 100
   feedback    String?  // LLM feedback for theory questions
   code        String   // Can store the text answer for theory questions

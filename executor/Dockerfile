@@ -1,23 +1,20 @@
-FROM node:20-bookworm-slim
-
-# Install Python, C, C++, and Java JDK
+# Build this stage on the dedicated executor host as jobway-sandbox:local.
+FROM node:24-bookworm-slim AS sandbox
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 \
-    gcc \
-    g++ \
-    default-jdk-headless \
+    python3 gcc g++ default-jdk-headless \
     && rm -rf /var/lib/apt/lists/*
+COPY sandbox-job.js /opt/jobway/sandbox-job.js
+WORKDIR /work
+USER 10001:10001
 
+FROM node:24-bookworm-slim AS service
+RUN apt-get update && apt-get install -y --no-install-recommends docker.io \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
-RUN groupadd --gid 10001 jobway && useradd --uid 10001 --gid jobway --no-create-home jobway \
-    && mkdir -p /app/temp && chown -R jobway:jobway /app
-COPY --chown=jobway:jobway server.js ./server.js
-
+COPY server.js sandbox.js ./
 ENV NODE_ENV=production
-USER jobway
-
-# Render expects web services to bind to a port
+USER node
 EXPOSE 8080
 CMD ["node", "server.js"]

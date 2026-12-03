@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../store/useAuthStore";
 import Navbar from "./Navbar";
 
@@ -10,6 +10,25 @@ describe("Navbar", () => {
   beforeEach(() => {
     localStorage.clear();
     useAuthStore.setState({ user: null, isAuthenticated: false });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps logout available when revocation fails", async () => {
+    useAuthStore.setState({ user: { id: "fixture-user", username: "Learner" }, isAuthenticated: true });
+    const request = vi.fn()
+      .mockResolvedValueOnce(Response.json({ success: false }, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ success: true }));
+    vi.stubGlobal("fetch", request);
+    render(<MemoryRouter><Navbar /></MemoryRouter>);
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Logout" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not sign out");
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Logout" }));
+    expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
   it("has no detectable accessibility violations", async () => {

@@ -8,11 +8,18 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
+import type { Context, MiddlewareHandler } from "hono";
+import { parseTestCases, programmingLanguages, validateCode } from "./executorClient.js";
+import { consumeRateLimit } from "./rateLimit.js";
 import { startPipelineWorker } from "./pipelineJobs.js";
 import { buildMoodleCodeRunnerXml } from "./moodleXmlBuilder.js";
 import { prisma } from "./db.js";
 
-type AppEnv = { Variables: { userId: string } };
+type AppEnv = {
+  Bindings: { incoming?: { socket?: { remoteAddress?: string } } };
+  Variables: { userId: string };
+};
 const app = new Hono<AppEnv>();
 const port = process.env.PORT ? parseInt(process.env.PORT) : 3000;
 const isProduction = process.env.NODE_ENV === "production";
@@ -28,18 +35,10 @@ const allowedOrigins = (
   .split(",")
   .map((value) => value.trim())
   .filter(Boolean);
-const authAttempts = new Map<string, number[]>();
-if (!isProduction) console.log(`Server is running on port ${port}`);
-
-// Periodic cleanup of stale rate-limit entries to prevent memory leaks
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, timestamps] of authAttempts) {
-    const recent = timestamps.filter((t) => now - t < 15 * 60_000);
-    if (recent.length === 0) authAttempts.delete(key);
-    else authAttempts.set(key, recent);
-  }
-}, 5 * 60_000);
+const SESSION_TTL = 8 * 60 * 60;
+const AUTH_WINDOW = 15 * 60_000;
+const JWT_OPTIONS = { issuer: "job-way", audience: "job-way-web" };
+const SESSION_COOKIE = "jobway_session";
 
 const safeEqual = (left: string, right: string) => {
   const a = Buffer.from(left);
@@ -47,46 +46,74 @@ const safeEqual = (left: string, right: string) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
-const rateLimitAuth = async (c: any, next: any) => {
-  const remoteAddress = c.env?.incoming?.socket?.remoteAddress || "local";
-  const forwardedAddress = c.req
-    .header("x-forwarded-for")
-    ?.split(",")[0]
-    ?.trim();
-  const key =
-    process.env.JOBWAY_TRUST_PROXY === "1" && forwardedAddress
-      ? forwardedAddress
-      : remoteAddress;
-  const now = Date.now();
-  const recent = (authAttempts.get(key) || []).filter(
-    (value) => now - value < 15 * 60_000,
-  );
-  if (recent.length >= 10)
-    return c.json(
-      { success: false, error: "Too many attempts; try again later" },
-      429,
-    );
-  recent.push(now);
-  authAttempts.set(key, recent);
+const verifyBrowserOrigin: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const origin = c.req.header("origin");
+  if ((origin && origin !== new URL(c.req.url).origin && !allowedOrigins.includes(origin)) ||
+      (!origin && c.req.header("sec-fetch-site") === "cross-site")) {
+    return c.json({ success: false, error: "Origin is not allowed" }, 403);
+  }
   await next();
 };
 
-const requireAuth = async (c: any, next: any) => {
-  const bearer = c.req.header("authorization")?.replace(/^Bearer\s+/i, "");
-  const token = getCookie(c, "jobway_session") || bearer;
-  if (!token)
-    return c.json({ success: false, error: "Authentication required" }, 401);
+const requireJson: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const type = c.req.header("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+  if (type !== "application/json") {
+    return c.json({ success: false, error: "JSON body required" }, 415);
+  }
+  await next();
+};
+
+const rateLimitAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const incoming = c.env?.incoming?.socket?.remoteAddress;
+  // Vercel replaces X-Forwarded-For at its edge. The direct server uses
+  // its socket peer, regardless of client-supplied forwarding headers.
+  const address = process.env.VERCEL === "1" ? c.req.header("x-forwarded-for") : incoming;
+  const key = address && isIP(address) ? address : "unknown";
+  if (!await consumeRateLimit(`auth:${key}`, 10, AUTH_WINDOW)) {
+    c.header("Retry-After", "900");
+    return c.json({ success: false, error: "Too many attempts; try again later" }, 429);
+  }
+  await next();
+};
+
+async function issueSession(c: Context<AppEnv>, userId: string) {
+  const sessionId = randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + SESSION_TTL * 1000);
+  const token = jwt.sign({ id: userId }, JWT_SECRET, {
+    ...JWT_OPTIONS, jwtid: sessionId, algorithm: "HS256", expiresIn: SESSION_TTL,
+  });
+  await prisma.accountSession.create({ data: { id: sessionId, userId, expiresAt } });
+  setCookie(c, SESSION_COOKIE, token, {
+    httpOnly: true, secure: isProduction, sameSite: "Lax", path: "/", maxAge: SESSION_TTL,
+  });
+}
+
+function readSession(c: Context<AppEnv>) {
+  const bearer = /^Bearer (\S+)$/i.exec(c.req.header("authorization") || "")?.[1];
+  const token = getCookie(c, SESSION_COOKIE) || bearer;
+  if (!token) return null;
   try {
-    const payload = jwt.verify(token, JWT_SECRET, {
-      issuer: "job-way",
-      audience: "job-way-web",
-    }) as { id?: string };
-    if (!payload.id) throw new Error("Invalid token");
-    c.set("userId", payload.id);
-    await next();
+    const payload = jwt.verify(token, JWT_SECRET, { ...JWT_OPTIONS, algorithms: ["HS256"] });
+    if (typeof payload === "string" || typeof payload.id !== "string" ||
+        typeof payload.jti !== "string" || typeof payload.exp !== "number") {
+      return null;
+    }
+    return { id: payload.jti, userId: payload.id };
   } catch {
+    return null;
+  }
+}
+
+const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const claims = readSession(c);
+  if (!claims || !await prisma.accountSession.findFirst({
+    where: { ...claims, expiresAt: { gt: new Date() } },
+    select: { id: true },
+  })) {
     return c.json({ success: false, error: "Invalid or expired session" }, 401);
   }
+  c.set("userId", claims.userId);
+  await next();
 };
 
 const requireAdmin = async (c: any, next: any) => {
@@ -143,12 +170,8 @@ app.use(
       c.json({ success: false, error: "Request body too large" }, 413),
   }),
 );
-app.use("/signup", rateLimitAuth);
-app.use("/login", rateLimitAuth);
-app.use("/api/status/*", requireAdmin);
-app.use("/api/staged", requireAdmin);
-app.use("/api/staged/*", requireAdmin);
-app.use("/submissions", requireAuth);
+app.use("/signup", verifyBrowserOrigin, requireJson, rateLimitAuth);
+app.use("/login", verifyBrowserOrigin, requireJson, rateLimitAuth);
 
 app.get("/", (c) => {
   return c.json({ status: "live", message: "Backend Engine is running 🚀" });
@@ -226,7 +249,7 @@ app.post("/api/ingest", requireScraperToken, async (c) => {
 });
 
 // Phase 1: Status Polling API
-app.get("/api/status/:id", async (c) => {
+app.get("/api/status/:id", requireAdmin, async (c) => {
   try {
     const id = c.req.param("id");
     const stagedQuestion = await prisma.stagedQuestion.findUnique({
@@ -248,7 +271,7 @@ app.get("/api/status/:id", async (c) => {
 });
 
 // Phase 1: Staged Questions API for Faculty UI (Supports status filter)
-app.get("/api/staged", async (c) => {
+app.get("/api/staged", requireAdmin, async (c) => {
   try {
     const status = c.req.query("status");
     const where = status ? { status } : {};
@@ -266,7 +289,7 @@ app.get("/api/staged", async (c) => {
 });
 
 // Phase 1: Export Selected / All Staged Questions as Moodle CodeRunner XML
-app.post("/api/staged/export-xml", async (c) => {
+app.post("/api/staged/export-xml", requireAdmin, async (c) => {
   try {
     const { questionIds } = await c.req.json();
     let questions = [];
@@ -305,7 +328,7 @@ app.post("/api/staged/export-xml", async (c) => {
 });
 
 // Phase 1: Update Staged Question (Edit title, taxonomy, testcases)
-app.patch("/api/staged/:id", async (c) => {
+app.patch("/api/staged/:id", requireAdmin, async (c) => {
   try {
     const id = c.req.param("id");
     const body = await c.req.json();
@@ -327,49 +350,60 @@ app.patch("/api/staged/:id", async (c) => {
 });
 
 // Phase 1: Approve Staged Question API
-app.post("/api/staged/:id/approve", async (c) => {
+app.post("/api/staged/:id/approve", requireAdmin, async (c) => {
   try {
     const id = c.req.param("id");
-    const stagedQuestion = await prisma.stagedQuestion.findUnique({
-      where: { id },
-    });
-
-    if (!stagedQuestion || stagedQuestion.status !== "STAGED") {
-      return c.json(
-        { success: false, error: "Question not ready for approval" },
-        400,
-      );
+    const staged = await prisma.stagedQuestion.findUnique({ where: { id } });
+    if (!staged || staged.status !== "STAGED") {
+      return c.json({ success: false, error: "Question not ready for approval" }, 400);
     }
 
-    // Move to main Question table
-    const question = await prisma.question.create({
-      data: {
-        title: stagedQuestion.title || "Untitled",
-        description: stagedQuestion.description || stagedQuestion.rawText,
-        category: stagedQuestion.category || "General",
-        subtopic: stagedQuestion.subtopic || "General",
-        type: "Programming",
-        difficulty: "Medium",
-        testCases: stagedQuestion.testCases || [],
-        metadata: { constraints: stagedQuestion.constraints || "" },
-      },
-    });
+    const metadata = staged.sourceMetadata;
+    const isTheory = metadata !== null && typeof metadata === "object" &&
+      !Array.isArray(metadata) && metadata.content_type === "theory";
+    const cases = parseTestCases(staged.testCases);
+    if (!isTheory) {
+      const review = await c.req.json().catch(() => null);
+      if (review?.reviewedExpectedOutputs !== true || review?.stagedUpdatedAt !== staged.updatedAt.toISOString() ||
+          !cases || cases.length !== 10 ||
+          new Set(cases.map(tc => JSON.stringify(tc.input))).size !== 10) {
+        return c.json({
+          success: false,
+          error: "Review ten distinct test inputs and expected outputs for the current staged revision",
+        }, 409);
+      }
+    }
 
-    // Update status to APPROVED
-    await prisma.stagedQuestion.update({
-      where: { id },
-      data: { status: "APPROVED" },
+    const question = await prisma.$transaction(async tx => {
+      const claimed = await tx.stagedQuestion.updateMany({
+        where: { id, status: "STAGED", updatedAt: staged.updatedAt },
+        data: { status: "APPROVED" },
+      });
+      if (!claimed.count) return null;
+      return tx.question.create({
+        data: {
+          title: staged.title || "Untitled",
+          description: staged.description || staged.rawText,
+          category: staged.category || "General",
+          subtopic: staged.subtopic || "General",
+          type: isTheory ? "Theory" : "Programming",
+          difficulty: "Medium",
+          testCases: staged.testCases || [],
+          gradingReviewedAt: isTheory ? null : new Date(),
+          metadata: { constraints: staged.constraints || "" },
+        },
+      });
     });
-
+    if (!question) return c.json({ success: false, error: "The staged revision changed" }, 409);
     return c.json({ success: true, data: question });
   } catch (error) {
-    console.error("Approval error:", error);
+    console.error("Approval error:", error instanceof Error ? error.name : "UnknownError");
     return c.json({ success: false, error: "Failed to approve question" }, 500);
   }
 });
 
 // Phase 1: Discard Staged Question API
-app.delete("/api/staged/:id", async (c) => {
+app.delete("/api/staged/:id", requireAdmin, async (c) => {
   try {
     const id = c.req.param("id");
     await prisma.stagedQuestion.delete({
@@ -396,13 +430,13 @@ app.post("/signup", async (c) => {
       username.length > 40 ||
       typeof password !== "string" ||
       password.length < 12 ||
-      password.length > 128
+      bcrypt.truncates(password)
     ) {
       return c.json(
         {
           success: false,
           error:
-            "Use a valid email, a 2–40 character username, and a password of at least 12 characters",
+            "Use a valid email, a 2–40 character username, and a password of 12 characters or more and at most 72 UTF-8 bytes",
         },
         400,
       );
@@ -432,18 +466,7 @@ app.post("/signup", async (c) => {
       },
     });
 
-    const token = jwt.sign({ id: newUser.id }, JWT_SECRET, {
-      expiresIn: "8h",
-      issuer: "job-way",
-      audience: "job-way-web",
-    });
-    setCookie(c, "jobway_session", token, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: "Lax",
-      path: "/",
-      maxAge: 8 * 60 * 60,
-    });
+    await issueSession(c, newUser.id);
     return c.json({
       success: true,
       user: { id: newUser.id, username: newUser.username },
@@ -480,18 +503,7 @@ app.post("/login", async (c) => {
       return c.json({ success: false, error: "Invalid credentials" }, 401);
     }
 
-    const token = jwt.sign({ id: user.id }, JWT_SECRET, {
-      expiresIn: "8h",
-      issuer: "job-way",
-      audience: "job-way-web",
-    });
-    setCookie(c, "jobway_session", token, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: "Lax",
-      path: "/",
-      maxAge: 8 * 60 * 60,
-    });
+    await issueSession(c, user.id);
     return c.json({
       success: true,
       user: { id: user.id, username: user.username },
@@ -509,12 +521,16 @@ app.get("/users/:id", requireAuth, async (c) => {
     if (c.get("userId") !== userId)
       return c.json({ success: false, error: "Forbidden" }, 403);
 
-    // Fetch user and all their submissions, including the related question data
+    // Select only fields used in the profile and its activity summary.
     const user = await prisma.user.findUnique({
       where: { id: userId },
       include: {
         submissions: {
-          include: { question: true },
+          orderBy: { submittedAt: "asc" },
+          select: {
+            id: true, questionId: true, submittedAt: true, language: true, status: true, gradedAt: true,
+            question: { select: { id: true, title: true, difficulty: true } },
+          },
         },
       },
     });
@@ -525,7 +541,7 @@ app.get("/users/:id", requireAuth, async (c) => {
 
     // Process data for the frontend dashboard
     const passedSubmissions = user.submissions.filter(
-      (sub) => sub.status === "Pass",
+      (sub) => sub.status === "Pass" && sub.gradedAt !== null,
     );
 
     // 1. Total Solved Count (Unique questions passed)
@@ -618,7 +634,10 @@ app.get("/users/:id", requireAuth, async (c) => {
           Medium: totalMedium,
           Hard: totalHard,
         },
-        recentSubmissions: user.submissions.slice(-10),
+        recentSubmissions: user.submissions.slice(-10).map(({ gradedAt, ...submission }) => ({
+          ...submission,
+          status: gradedAt ? submission.status : "Unverified",
+        })),
       },
     });
   } catch (error) {
@@ -631,39 +650,48 @@ app.get("/users/:id", requireAuth, async (c) => {
 });
 
 // Phase 3: Record Submission API
-app.post("/submissions", requireAuth, async (c) => {
+app.post("/submissions", verifyBrowserOrigin, requireAuth, requireJson, async (c) => {
   try {
-    const { questionId, status, code, language } = await c.req.json();
+    const body = await c.req.json();
+    const { questionId, code, language } = body || {};
     const userId = c.get("userId");
+    const runtime = language === "python3" ? "python" : language;
     if (
-      typeof questionId !== "string" ||
-      questionId.length > 100 ||
-      !["Pass", "Fail", "Evaluated"].includes(status) ||
-      typeof code !== "string" ||
-      code.length > 50_000 ||
-      typeof language !== "string" ||
-      language.length > 20
+      typeof questionId !== "string" || !questionId || questionId.length > 100 ||
+      typeof code !== "string" || !code.trim() || code.length > 50_000 ||
+      !programmingLanguages.includes(runtime)
     ) {
       return c.json({ success: false, error: "Invalid submission" }, 400);
     }
+    if (!await consumeRateLimit(`submission:${userId}`, 8, 60_000)) {
+      c.header("Retry-After", "60");
+      return c.json({ success: false, error: "Too many submissions" }, 429);
+    }
 
-    const submission = await prisma.submission.create({
-      data: {
-        userId,
-        questionId,
-        status,
-        code,
-        language,
-      },
+    const question = await prisma.question.findUnique({
+      where: { id: questionId },
+      select: { type: true, testCases: true, gradingReviewedAt: true },
     });
+    if (!question) return c.json({ success: false, error: "Question not found" }, 404);
+    const testCases = parseTestCases(question.testCases);
+    if (question.type !== "Programming" || !question.gradingReviewedAt || !testCases) {
+      return c.json({ success: false, error: "Verified grading is unavailable for this question" }, 409);
+    }
 
+    let status: "Pass" | "Fail";
+    try {
+      const verdict = await validateCode(runtime, code, testCases);
+      status = verdict.allPassed ? "Pass" : "Fail";
+    } catch {
+      return c.json({ success: false, error: "Isolated grading is unavailable; retry shortly" }, 503);
+    }
+    const submission = await prisma.submission.create({
+      data: { userId, questionId, code, language: runtime, status, gradedAt: new Date() },
+    });
     return c.json({ success: true, data: submission });
   } catch (error) {
-    console.error("Submission error:", error);
-    return c.json(
-      { success: false, error: "Failed to record submission" },
-      500,
-    );
+    console.error("Submission error:", error instanceof Error ? error.name : "UnknownError");
+    return c.json({ success: false, error: "Failed to record submission" }, 500);
   }
 });
 
@@ -695,8 +723,10 @@ app.get("/questions/:id", async (c) => {
   }
 });
 
-app.post("/logout", (c) => {
-  deleteCookie(c, "jobway_session", { path: "/", secure: isProduction });
+app.post("/logout", verifyBrowserOrigin, async (c) => {
+  const claims = readSession(c);
+  if (claims) await prisma.accountSession.deleteMany({ where: claims });
+  deleteCookie(c, SESSION_COOKIE, { path: "/", secure: isProduction, httpOnly: true, sameSite: "Lax" });
   return c.json({ success: true });
 });
 
@@ -704,6 +734,15 @@ export default app;
 
 if (!process.env.VERCEL) {
   startPipelineWorker();
+  const cleanExpired = () => {
+    const now = new Date();
+    void Promise.all([
+      prisma.accountSession.deleteMany({ where: { expiresAt: { lte: now } } }),
+      prisma.rateLimitBucket.deleteMany({ where: { expiresAt: { lte: now } } }),
+    ]).catch(() => console.warn("Could not clean expired security records"));
+  };
+  setInterval(cleanExpired, 60 * 60_000).unref();
+  cleanExpired();
   serve({
     fetch: app.fetch,
     port,

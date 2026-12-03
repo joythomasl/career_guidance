@@ -3,3 +3,4 @@ temp
 .env*
 *.log
 test_sandbox.js
+server.test.js

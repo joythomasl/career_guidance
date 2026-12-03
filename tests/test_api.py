@@ -1,12 +1,12 @@
-import os
+import json
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
-
-os.environ["JOBWAY_ENABLE_UNSAFE_LOCAL_EXECUTION"] = "1"
 
 import backend.main as main
 from fastapi.testclient import TestClient
+from tests.test_code_runner import isolated_grader
 
 
 class ApiTests(unittest.TestCase):
@@ -25,16 +25,40 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(set(chances.json()), {"high_chance", "within_reach", "stretch_targets"})
 
     def test_run_and_submit_endpoints(self):
-        question = next(item for item in self.client.get("/api/questions").json() if item["id"] == "lc-two-sum")
-        body = {"question_id": question["id"], "language": "python", "source_code": "n=int(input()); nums=list(map(int,input().split())); target=int(input()); seen={}\nfor i,value in enumerate(nums):\n    if target-value in seen: print(seen[target-value],i); break\n    seen[value]=i"}
-        run = self.client.post("/api/code/run", json=body).json()
-        self.assertEqual(run["total_count"], 3)
-        self.assertTrue(run["all_passed"])
-        submit = self.client.post("/api/code/submit", json=body).json()
-        self.assertEqual(submit["total_count"], 10)
-        self.assertTrue(submit["all_passed"])
-        self.assertTrue(submit["marked_solved"])
-        self.assertTrue(all("input" not in item and "expected" not in item for item in submit["results"]))
+        private = {"id": "lc-two-sum", "title_slug": "two-sum", "type": "Programming", "test_cases": [
+            {"input": f"private-fixture-{i}", "expected": str(i)} for i in range(10)
+        ]}
+        body = {"question_id": "lc-two-sum", "language": "python", "source_code": "print(0)"}
+        with TemporaryDirectory() as tmp:
+            bank = Path(tmp) / "private.json"
+            bank.write_text(json.dumps([private]))
+            with (patch.object(main, "QUESTIONS_PATH", bank),
+                  patch.dict("os.environ", {
+                      "JOBWAY_EXECUTOR_URL": "http://executor.test",
+                      "JOBWAY_EXECUTOR_TOKEN": "test-token" * 4,
+                  }),
+                  patch("backend.code_runner.httpx.post", side_effect=isolated_grader) as grader,
+                  TestClient(main.app) as client):
+                catalog = client.get("/api/questions").json()
+                self.assertNotIn("private-fixture", str(catalog))
+                run = client.post("/api/code/run", json=body)
+                self.assertEqual(run.status_code, 200)
+                self.assertEqual(run.json()["total_count"], 1)
+                self.assertNotIn("private-fixture", str(grader.call_args.kwargs["json"]))
+                submit = client.post("/api/code/submit", json=body)
+                self.assertEqual(submit.status_code, 200)
+                self.assertEqual(submit.json()["total_count"], 10)
+                self.assertTrue(submit.json()["marked_solved"])
+                self.assertEqual(submit.json()["results"], [])
+                self.assertNotIn("private-fixture", submit.text)
+
+    def test_streamed_body_limit(self):
+        def chunks():
+            yield b" " * main.REQUEST_LIMIT
+            yield b" "
+
+        response = self.client.post("/api/career/assess", content=chunks())
+        self.assertEqual(response.status_code, 413)
 
     def test_public_questions_do_not_disclose_answers_or_hidden_tests(self):
         questions = self.client.get("/api/questions").json()

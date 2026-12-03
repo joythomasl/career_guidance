@@ -34,9 +34,6 @@ export function buildMoodleCodeRunnerXml(
   // Output category blocks
   for (const [taxPath, group] of categoryGroups.entries()) {
     xml += `
-  <!-- ========================================= -->
-  <!-- Category: ${taxPath} -->
-  <!-- ========================================= -->
   <question type="category">
     <category>
       <text>${escapeXml(taxPath)}</text>
@@ -64,10 +61,10 @@ export function buildMoodleCodeRunnerXml(
         testcasesXml += `
       <testcase testtype="0" useasexample="${isSample ? "1" : "0"}" hiderestiffail="0" mark="1.0000000">
         <testcode>
-          <text><![CDATA[${inputStr}]]></text>
+          <text>${escapeXml(inputStr)}</text>
         </testcode>
         <expected>
-          <text><![CDATA[${outputStr}]]></text>
+          <text>${escapeXml(outputStr)}</text>
         </expected>
       </testcase>`;
       });
@@ -75,20 +72,20 @@ export function buildMoodleCodeRunnerXml(
       const answerBlock = q.solutionCode
         ? `
     <answer>
-      <text><![CDATA[${q.solutionCode}]]></text>
+      <text>${escapeXml(q.solutionCode)}</text>
     </answer>`
         : "";
 
       xml += `
   <question type="coderunner">
     <name>
-      <text><![CDATA[${q.title}]]></text>
+      <text>${escapeXml(q.title)}</text>
     </name>
     <questiontext format="html">
-      <text><![CDATA[${q.description}]]></text>
+      <text>${escapeXml(q.description)}</text>
     </questiontext>
     <generalfeedback format="html">
-      <text><![CDATA[Difficulty: ${q.difficulty || "Medium"} | Category: ${q.category || "General"}]]></text>
+      <text>${escapeXml(`Difficulty: ${q.difficulty || "Medium"} | Category: ${q.category || "General"}`)}</text>
     </generalfeedback>
     <defaultgrade>${Math.max(1, testCases.length)}.0000000</defaultgrade>
     <penalty>0.1000000</penalty>
@@ -110,7 +107,8 @@ ${testcasesXml}
 }
 
 function escapeXml(unsafe: string): string {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
+  const xmlText = unsafe.replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "\uFFFD");
+  return xmlText.replace(/[<>&'"]/g, (c) => {
     switch (c) {
       case "<":
         return "&lt;";

@@ -18,21 +18,30 @@ export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuthStore();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
     const apiBase =
       import.meta.env.VITE_API_BASE ||
       (import.meta.env.DEV ? "http://127.0.0.1:3000" : "");
+    setLoggingOut(true);
+    setLogoutError("");
     try {
-      await fetch(`${apiBase}/logout`, {
+      const response = await fetch(`${apiBase}/logout`, {
         method: "POST",
         credentials: "include",
       });
+      if (!response.ok || (await response.json()).success !== true) {
+        throw new Error("Server logout failed");
+      }
+      logout();
+      navigate("/");
     } catch {
-      /* Local state must still be cleared if the API is unavailable. */
+      setLogoutError("Could not sign out. Try again.");
+    } finally {
+      setLoggingOut(false);
     }
-    logout();
-    navigate("/");
   };
 
   const navItems = [
@@ -101,6 +110,7 @@ export default function Navbar() {
                 onClick={handleLogout}
                 className="btn-icon"
                 aria-label="Logout"
+                disabled={loggingOut}
               >
                 <LogOut size={18} />
               </button>
@@ -115,6 +125,7 @@ export default function Navbar() {
                 </Link>
               </div>
             )}
+            {logoutError && <p role="alert">{logoutError}</p>}
           </div>
         </div>
       </div>

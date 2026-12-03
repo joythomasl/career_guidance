@@ -15,3 +15,6 @@ backend/questions.private.json
 .vscode/
 .idea/
 .DS_Store
+
+# Local Vercel bundle
+.deploy/
