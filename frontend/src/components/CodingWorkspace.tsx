@@ -41,6 +41,7 @@ export default function CodingWorkspace() {
   const [code, setCode] = useState("");
   const [output, setOutput] = useState<Execution>();
   const [busy, setBusy] = useState(false);
+  const [showAllCompanies, setShowAllCompanies] = useState(false);
   useEffect(() => {
     getQuestions().then((items) => {
       const selected = items.find(
@@ -56,6 +57,8 @@ export default function CodingWorkspace() {
     setLanguage(nextLanguage);
     setCode(question?.starter_code?.[nextLanguage] || "");
   };
+  const companies = question?.companies || [];
+  const visibleCompanies = showAllCompanies ? companies : companies.slice(0, 3);
   const execute = async (mode: "run" | "submit") => {
     if (!question) return;
     setBusy(true);
@@ -110,11 +113,21 @@ export default function CodingWorkspace() {
                 {t}
               </span>
             ))}
-            {question.companies?.slice(0, 3).map((c) => (
+            {visibleCompanies.map((c) => (
               <span className="chip company-chip" key={c}>
                 {c}
               </span>
             ))}
+            {companies.length > 3 && (
+              <button
+                className="chip company-chip company-toggle"
+                type="button"
+                aria-expanded={showAllCompanies}
+                onClick={() => setShowAllCompanies((expanded) => !expanded)}
+              >
+                {showAllCompanies ? "Show fewer" : `+ ${companies.length - 3} more companies`}
+              </button>
+            )}
           </div>
           <p className="problem-copy">{question.description}</p>
           {question.test_cases?.[0] && (

@@ -22,6 +22,8 @@
 .role-card p { min-height:55px; margin:0 0 16px; color:#7e8fa8; font-size:.85rem; }
 .chip-row { display:flex; gap:6px; flex-wrap:wrap; }
 .chip { padding:4px 8px; border:1px solid rgba(255,255,255,.08); border-radius:99px; color:#8798af; background:rgba(255,255,255,.03); font-size:.68rem; }
+.company-toggle { cursor:pointer; font:inherit; font-size:.68rem; }
+.company-toggle:hover { border-color:#69e0bd; color:#69e0bd; }
 .card-link { display:flex; align-items:center; gap:5px; margin-top:18px; border:0; background:none; color:#69e0bd; font-weight:700; font-size:.78rem; }
 .company-builder { display:grid; grid-template-columns:minmax(280px,.8fr) minmax(400px,1.2fr); overflow:hidden; min-height:385px; background:#11151d; border:1px solid rgba(255,255,255,.09); border-radius:16px; }
 .company-search { padding:22px; border-right:1px solid rgba(255,255,255,.08); position:relative; }
