@@ -1,0 +1,9 @@
+html, body, #root, .app-container, #root main { min-height: 100%; background: #f4f6fa !important; color: #1b2638; }
+.glass-panel, .glass-header { background: #fff !important; border-color: #d9e0ea !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.portal-page { color: #1b2638; }
+.portal-page :is(.role-card, .start-card, .company-builder, .phase-block, .problem-card, .practice-question, .chance-card, .roadmap-dashboard > div, .roadmap-stepper button, .practice-filters, .practice-stat-stack > div) { background-color: #fff !important; background-image: none !important; border-color: #d9e0ea !important; box-shadow: none !important; }
+.portal-page .hero-stage::before, .portal-page .career-compass-hero::before { background: #fff !important; border-color: #d9e0ea !important; box-shadow: none !important; }
+.portal-page :is(.dsa-banner, .featured-practice, .roadmap-finish, .phase-learning-plan, .study-objectives) { background: #eaf1fd !important; background-image: none !important; border-color: #d9e0ea !important; box-shadow: none !important; }
+.portal-page :is(h1 span, h2 span) { background: none !important; color: #2864d7 !important; -webkit-text-fill-color: currentColor !important; }
+.portal-page button { box-shadow: none !important; }
+.portal-page button:hover { transform: none !important; }
