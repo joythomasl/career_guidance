@@ -1,0 +1,36 @@
+.navbar { position: sticky; top: 0; z-index: 100; padding: 0; background: #fff; border-bottom: 1px solid #d9e0ea; }
+.navbar .container { min-height: 62px; }
+.nav-brand { gap: 8px; color: #1b2638; }
+.brand-icon { width: 23px; height: 23px; }
+.brand-text { color: #1b2638; font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+.nav-links, .nav-route-links { display: flex; align-items: center; }
+.nav-links { gap: 16px; }
+.nav-route-links { gap: 4px; }
+.nav-link { padding: 8px 10px; border-radius: 6px; color: #536176; font-size: .84rem; font-weight: 600; }
+.nav-link:hover { background: #f0f3f8; color: #1b2638; }
+.nav-link.active { background: #eaf1fd; color: #1f51b5; }
+.nav-link svg { display: none; }
+.auth-group { gap: 10px; margin-left: 5px; padding-left: 15px; border-left: 1px solid #d9e0ea; }
+.nav-login { color: #536176; font-size: .84rem; font-weight: 600; }
+.nav-account .btn-primary { padding: 8px 12px; font-size: .82rem; }
+.nav-menu-button { display: none; width: 38px; height: 38px; place-items: center; border: 1px solid #d9e0ea; border-radius: 6px; background: #fff; color: #1b2638; }
+.nav-user { gap: 7px; color: #1b2638; font-weight: 600; }
+.btn-icon { display: flex; align-items: center; justify-content: center; padding: 7px; border: 0; border-radius: 6px; background: transparent; color: #536176; }
+.btn-icon:hover { background: #fceced; color: #bb3e45; }
+
+@media (max-width: 900px) {
+  .navbar .container { position: relative; }
+  .nav-menu-button { display: grid; }
+  .nav-links { position: absolute; top: calc(100% + 7px); right: 16px; left: 16px; display: none; align-items: stretch; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #d9e0ea; border-radius: 8px; background: #fff; }
+  .nav-links.open { display: flex; }
+  .nav-route-links { align-items: stretch; flex-direction: column; }
+  .nav-link { display: flex; align-items: center; gap: 8px; padding: 10px; }
+  .nav-link svg { display: block; width: 16px; height: 16px; }
+  .auth-group { justify-content: stretch; margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid #d9e0ea; }
+  .auth-group > * { flex: 1; text-align: center; }
+  .nav-user { justify-content: center; }
+}
+@media (max-width: 520px) {
+  .navbar .container { padding-inline: 16px; }
+  .nav-links { right: 12px; left: 12px; }
+}
