@@ -135,6 +135,72 @@
         {"number": 3, "title": "Product Engineering Core", "description": "Accessibility, networking, data, performance, and OOP.", "topics": ["Networks", "DBMS", "OOP", "Graph"]},
         {"number": 4, "title": "Product & UX Interview Sprint", "description": "Practice frontend coding and product-thinking scenarios.", "topics": []}
       ]
+    },
+    {
+      "id": "ml_engineer", "title": "Machine Learning Engineer", "icon": "brain", "summary": "Build, evaluate, and serve machine-learning systems in production.",
+      "rationale": "You like turning data and experiments into reliable software features.",
+      "key_topics": ["Python", "Machine Learning", "Data Engineering", "Statistics", "Algorithms"], "top_hiring_companies": ["Google", "Amazon", "Microsoft", "NVIDIA"],
+      "phases": [
+        {"number": 1, "title": "Programming & Data Foundations", "description": "Strengthen coding, complexity, and quantitative reasoning.", "topics": ["Array", "String", "Hash Table", "Math"]},
+        {"number": 2, "title": "Data Preparation & Modeling", "description": "Work with structured data, matrices, and reproducible pipelines.", "topics": ["Matrix", "Sorting", "DBMS", "Data Modeling"]},
+        {"number": 3, "title": "Machine Learning Systems", "description": "Connect model behavior, evaluation, and reliable serving.", "topics": ["ML", "Graph", "Dynamic Programming", "Data Engineering"]},
+        {"number": 4, "title": "ML Engineering Interview Sprint", "description": "Practice coding, model trade-offs, and deployment scenarios.", "topics": []}
+      ]
+    },
+    {
+      "id": "data_analyst", "title": "Data Analyst & BI Engineer", "icon": "chart", "summary": "Turn business data into reliable metrics, reports, and decisions.",
+      "rationale": "You enjoy finding patterns in data and explaining what they mean.",
+      "key_topics": ["SQL", "Data Analytics", "Data Visualization", "Data Modeling", "Statistics"], "top_hiring_companies": ["Amazon", "Microsoft", "Adobe", "Atlassian"],
+      "phases": [
+        {"number": 1, "title": "Query & Reasoning Foundations", "description": "Build strong SQL, data reasoning, and problem-solving habits.", "topics": ["Array", "String", "Hash Table", "Math"]},
+        {"number": 2, "title": "Data Modeling & Quality", "description": "Structure, validate, and summarize data for dependable analysis.", "topics": ["DBMS", "Data Modeling", "Sorting", "Matrix"]},
+        {"number": 3, "title": "Analytics & BI Practice", "description": "Interpret trends, define useful metrics, and communicate findings.", "topics": ["Data Analytics", "Data Visualization", "Statistics", "SQL"]},
+        {"number": 4, "title": "Analytics Interview Sprint", "description": "Practice SQL tasks, metric questions, and business cases.", "topics": []}
+      ]
+    },
+    {
+      "id": "database_admin", "title": "Database Administrator", "icon": "database", "summary": "Keep databases secure, available, recoverable, and fast.",
+      "rationale": "You like dependable data services, careful operations, and performance tuning.",
+      "key_topics": ["Database Administration", "SQL", "Database Systems", "Data Modeling", "Security"], "top_hiring_companies": ["Oracle", "Amazon", "Microsoft", "Uber"],
+      "phases": [
+        {"number": 1, "title": "SQL & Data Foundations", "description": "Practice queries, schemas, and core problem solving.", "topics": ["Array", "String", "Hash Table", "DBMS"]},
+        {"number": 2, "title": "Database Design & Performance", "description": "Reason about indexes, transactions, and workload behavior.", "topics": ["Data Modeling", "Sorting", "Heap", "DBMS"]},
+        {"number": 3, "title": "Database Operations & Recovery", "description": "Prepare for backup, access control, availability, and troubleshooting.", "topics": ["Database Administration", "OS", "Networks", "Security"]},
+        {"number": 4, "title": "Database Operations Interview Sprint", "description": "Practice SQL, performance, and incident scenarios.", "topics": []}
+      ]
+    },
+    {
+      "id": "site_reliability_swe", "title": "Site Reliability Engineer", "icon": "activity", "summary": "Improve service availability through automation, measurement, and incident response.",
+      "rationale": "You are motivated by stable systems and learning from production incidents.",
+      "key_topics": ["Reliability Engineering", "Monitoring and Observability", "Incident Management", "Cloud Computing", "Distributed Systems"], "top_hiring_companies": ["Google", "Amazon", "Microsoft", "Uber"],
+      "phases": [
+        {"number": 1, "title": "Scripting & Coding Foundations", "description": "Build reliable problem-solving and automation habits.", "topics": ["Array", "String", "Hash Table", "Sorting"]},
+        {"number": 2, "title": "Operating Systems & Networking", "description": "Understand processes, queues, networks, and service dependencies.", "topics": ["Queue", "Graph", "OS", "Networks"]},
+        {"number": 3, "title": "Reliability & Incident Practice", "description": "Use monitoring, capacity thinking, and incident learning to improve services.", "topics": ["Reliability Engineering", "Monitoring and Observability", "Incident Management", "Distributed Systems"]},
+        {"number": 4, "title": "SRE Interview Sprint", "description": "Practice operational scenarios, automation, and systems questions.", "topics": []}
+      ]
+    },
+    {
+      "id": "cloud_architect", "title": "Cloud Architect", "icon": "cloud", "summary": "Design secure, scalable cloud platforms around product and operational needs.",
+      "rationale": "You like connecting application needs with infrastructure, cost, and resilience trade-offs.",
+      "key_topics": ["Cloud Architecture", "Cloud Computing", "System Design", "Networking", "Security"], "top_hiring_companies": ["Amazon", "Google", "Microsoft", "Oracle"],
+      "phases": [
+        {"number": 1, "title": "Software & Systems Foundations", "description": "Build the coding and core systems knowledge behind cloud services.", "topics": ["Array", "String", "Hash Table", "OS"]},
+        {"number": 2, "title": "Network & Data Services", "description": "Reason about connectivity, storage, databases, and service boundaries.", "topics": ["Networks", "DBMS", "Graph", "Queue"]},
+        {"number": 3, "title": "Cloud Architecture & Security", "description": "Design resilient, secure, and scalable cloud solutions.", "topics": ["Cloud Architecture", "Cloud Computing", "System Design", "Security"]},
+        {"number": 4, "title": "Cloud Architecture Interview Sprint", "description": "Practice architecture decisions, reliability, and migration cases.", "topics": []}
+      ]
+    },
+    {
+      "id": "it_support", "title": "IT Support Specialist", "icon": "life-buoy", "summary": "Help people and teams resolve device, software, account, and network issues.",
+      "rationale": "You enjoy solving practical technical problems and helping others get back to work.",
+      "key_topics": ["IT Support and Troubleshooting", "Systems Administration", "Networking", "Security", "Incident Management"], "top_hiring_companies": ["Microsoft", "Google", "Amazon", "Cisco"],
+      "phases": [
+        {"number": 1, "title": "Troubleshooting Foundations", "description": "Practice structured diagnosis, communication, and basic scripting.", "topics": ["Array", "String", "Hash Table", "IT Support and Troubleshooting"]},
+        {"number": 2, "title": "Devices, Systems & Networks", "description": "Understand operating systems, accounts, connectivity, and common services.", "topics": ["OS", "Networks", "DBMS", "Queue"]},
+        {"number": 3, "title": "Support Operations & Security", "description": "Resolve incidents safely and document repeatable fixes.", "topics": ["Systems Administration", "Security", "Incident Management", "IT Support and Troubleshooting"]},
+        {"number": 4, "title": "IT Support Interview Sprint", "description": "Practice user scenarios, diagnosis steps, and escalation decisions.", "topics": []}
+      ]
     }
   ]
 }

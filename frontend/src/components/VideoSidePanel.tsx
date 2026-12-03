@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronRight, ExternalLink, PlayCircle, Video as VideoIcon } from "lucide-react";
 import { Video } from "../placementApi";
+import YouTubeEmbed from "./YouTubeEmbed";
 import "./VideoSidePanel.css";
 
 export default function VideoSidePanel({
@@ -15,7 +16,7 @@ export default function VideoSidePanel({
   problemSearch?: string;
 }) {
   const [open, setOpen] = useState(true);
-  const [tab, setTab] = useState<"topic" | "problem">("topic");
+  const [tab, setTab] = useState<"topic" | "problem">(topic || !problem ? "topic" : "problem");
   const active = tab === "topic" ? topic : problem;
   const searchQuery = tab === "topic"
     ? topicSearch || problemSearch || "data structures and algorithms tutorial"
@@ -60,21 +61,14 @@ export default function VideoSidePanel({
       </div>
       {active ? (
         <>
-          <div className="video-frame">
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${active.video_id}`}
-              title={active.title}
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-          </div>
+          <YouTubeEmbed videoId={active.video_id} title={active.title} />
           <h4>{active.title}</h4>
           <p>{active.channel}</p>
           <a className="video-search-link" href={`https://www.youtube.com/watch?v=${encodeURIComponent(active.video_id)}`} target="_blank" rel="noreferrer">
-            <ExternalLink size={14} /> Video not loading? Open on YouTube
+            <ExternalLink size={14} /> Watch on YouTube
           </a>
           <a className="video-search-link" href={searchUrl} target="_blank" rel="noreferrer">
-            Search for another walkthrough
+            Search for another video
           </a>
         </>
       ) : (

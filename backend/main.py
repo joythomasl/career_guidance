@@ -1,4 +1,4 @@
-"""Offline-first FastAPI service for the Job Way career preparation MVP."""
+"""FastAPI service for Career Guider."""
 from __future__ import annotations
 
 import base64
@@ -38,7 +38,8 @@ OVERRIDES_PATH = ROOT / "backend" / "admin_overrides.json"
 DEFAULT_STATE = {"active_workflow": None, "solved_questions": [], "opted_out_questions": {}, "swaps": {}, "swapped_in_questions": []}
 
 IS_PRODUCTION = os.getenv("JOBWAY_ENV", "development").lower() == "production"
-cors_origins = [value.strip() for value in os.getenv("JOBWAY_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if value.strip()]
+default_dev_origins = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
+cors_origins = [value.strip() for value in os.getenv("JOBWAY_CORS_ORIGINS", default_dev_origins).split(",") if value.strip()]
 trusted_hosts = [value.strip() for value in os.getenv("JOBWAY_TRUSTED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if value.strip()]
 
 @asynccontextmanager
@@ -49,7 +50,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Job Way Career Portal", version="1.0.0",
+    title="Career Guider API", version="1.0.0",
     docs_url=None if IS_PRODUCTION else "/docs",
     redoc_url=None if IS_PRODUCTION else "/redoc",
     openapi_url=None if IS_PRODUCTION else "/openapi.json",
@@ -189,14 +190,7 @@ def _question_records() -> list[dict[str, Any]]:
     return [{**item, **(by_id.get(str(item.get("id")), {}) if isinstance(by_id, dict) else {})} for item in values]
 
 
-def _public_examples() -> dict[str, list[dict[str, Any]]]:
-    return {
-        str(item["id"]): (item.get("test_cases") or item.get("testCases") or [])[:1]
-        for item in read_json(PUBLIC_QUESTIONS_PATH, [])
-    }
-
-
-def _public_question(item: dict[str, Any], examples: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+def _public_question(item: dict[str, Any], published: dict[str, Any]) -> dict[str, Any]:
     fields = {
         "id", "title", "title_slug", "source", "type", "difficulty", "category",
         "topics", "workflow_phase", "software_roles", "companies", "description",
@@ -204,14 +198,19 @@ def _public_question(item: dict[str, Any], examples: dict[str, list[dict[str, An
         "link", "constraints", "rating",
     }
     safe = {key: item[key] for key in fields if key in item}
-    public_cases = examples.get(str(item.get("id")), [])
-    safe["test_cases"] = deepcopy(public_cases)
+    if safe.get("source") == "Job Way Core CS":
+        safe["source"] = "Career Guider Core CS"
+    public_cases = published.get("test_cases") or published.get("testCases") or []
+    safe["test_cases"] = deepcopy(public_cases[:1])
+    # Keep video edits in the published catalog effective even with a private grading file.
+    if "related_videos" in published:
+        safe["related_videos"] = published["related_videos"]
     return safe
 
 
 def questions() -> list[dict[str, Any]]:
-    examples = _public_examples()
-    return [_public_question(item, examples) for item in _question_records()]
+    published = {str(item["id"]): item for item in read_json(PUBLIC_QUESTIONS_PATH, [])}
+    return [_public_question(item, published.get(str(item.get("id")), {})) for item in _question_records()]
 
 
 def companies() -> dict[str, dict[str, Any]]:
@@ -307,7 +306,7 @@ def require_admin(authorization: str | None = Header(default=None)) -> None:
 
 @app.get("/")
 def root() -> dict[str, str]:
-    return {"status": "live", "message": "Job Way Career Portal API"}
+    return {"status": "live", "message": "Career Guider API"}
 
 
 @app.get("/health")

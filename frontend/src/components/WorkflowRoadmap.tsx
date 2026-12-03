@@ -18,6 +18,7 @@ import {
   calculateWorkflowTaskProgress,
   Difficulty,
   getActiveWorkflow,
+  getLocalCheckpointChecks,
   Phase,
   post,
   Question,
@@ -25,6 +26,7 @@ import {
 } from "../placementApi";
 import { studyGuideById, StudyGuide } from "../data/studyGuides";
 import StudyGuideModal from "./StudyGuideModal";
+import { useAuthStore } from "../store/useAuthStore";
 import "./PlacementPortal.css";
 
 const levels: Difficulty[] = ["Easy", "Medium", "Hard"];
@@ -387,47 +389,37 @@ function PhaseBlock({
 export default function WorkflowRoadmap() {
   const [workflow, setWorkflow] = useState<Workflow>();
   const [version, setVersion] = useState(0);
-  const [checks, setChecks] = useState<Record<string, boolean>>({});
+  const [savedChecks, setSavedChecks] = useState<Record<string, boolean>>({});
   const [activeStudy, setActiveStudy] = useState<{
     guide: StudyGuide;
     checkId: string;
   }>();
   const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const checks = isAuthenticated ? savedChecks : {};
   useEffect(() => {
+    let active = true;
     getActiveWorkflow().then((nextWorkflow) => {
+      if (!active) return;
       setWorkflow(nextWorkflow);
-      const key = `${nextWorkflow.mode}:${nextWorkflow.target_id}`;
-      try {
-        setChecks(
-          JSON.parse(localStorage.getItem(`jobway-checks:${key}`) || "{}"),
-        );
-      } catch {
-        setChecks({});
-      }
+      setSavedChecks(getLocalCheckpointChecks(nextWorkflow.mode, nextWorkflow.target_id));
     });
-  }, [version]);
+    return () => { active = false; };
+  }, [version, isAuthenticated]);
   const workflowKey = workflow
     ? `${workflow.mode}:${workflow.target_id}`
     : "loading";
-  const toggleCheck = (id: string) =>
-    setChecks((current) => {
-      const next = { ...current, [id]: !current[id] };
-      localStorage.setItem(
-        `jobway-checks:${workflowKey}`,
-        JSON.stringify(next),
-      );
-      return next;
-    });
-  const completeCheck = (id: string) =>
-    setChecks((current) => {
-      if (current[id]) return current;
-      const next = { ...current, [id]: true };
-      localStorage.setItem(
-        `jobway-checks:${workflowKey}`,
-        JSON.stringify(next),
-      );
-      return next;
-    });
+  const updateCheck = (id: string, completed?: boolean) => {
+    if (!useAuthStore.getState().isAuthenticated) {
+      navigate("/login", { replace: true, state: { returnTo: "/workflow" } });
+      return;
+    }
+    if (!workflow) return;
+    const current = getLocalCheckpointChecks(workflow.mode, workflow.target_id);
+    const next = { ...current, [id]: completed ?? !current[id] };
+    localStorage.setItem(`jobway-checks:${workflowKey}`, JSON.stringify(next));
+    setSavedChecks(next);
+  };
   const completedCheckpoints = Math.min(
     16,
     Object.values(checks).filter(Boolean).length,
@@ -446,22 +438,10 @@ export default function WorkflowRoadmap() {
     <div className="portal-page roadmap-page">
       <header className="roadmap-hero">
         <div>
-          <div className="eyebrow">
-            <Target size={16} /> ACTIVE {workflow.mode.toUpperCase()} PATH
-          </div>
           <h1>{workflow.title}</h1>
           <p>
-            A step-by-step curriculum with learning checkpoints, progressive
-            problem tiers, and clear exit criteria for every phase.
+            Work through the study checkpoints and practice questions for your chosen path.
           </p>
-        </div>
-        <div className="readiness-orbit">
-          <strong>{combinedProgress}%</strong>
-          <span>
-            total path
-            <br />
-            complete
-          </span>
         </div>
         <button className="btn-secondary" onClick={() => navigate("/prepare")}>
           Switch path
@@ -512,7 +492,7 @@ export default function WorkflowRoadmap() {
             })}
           </div>
           <p className="roadmap-skill-map__attribution">
-            Includes information from the <a href="https://www.onetcenter.org/database.html" target="_blank" rel="noreferrer">O*NET 31.0 Database</a> by USDOL/ETA, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. O*NET® is a trademark of USDOL/ETA. This service uses the <a href="https://esco.ec.europa.eu/en/about-esco/faq" target="_blank" rel="noreferrer">ESCO classification</a> of the European Commission. Job Way adapted the occupational links for its roles; these mappings are not endorsed by the source organizations.
+            Includes information from the <a href="https://www.onetcenter.org/database.html" target="_blank" rel="noreferrer">O*NET 31.0 Database</a> by USDOL/ETA, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. O*NET® is a trademark of USDOL/ETA. This service uses the <a href="https://esco.ec.europa.eu/en/about-esco/faq" target="_blank" rel="noreferrer">ESCO classification</a> of the European Commission. Career Guider adapted the occupational links for its roles. These mappings are not endorsed by the source organizations.
           </p>
         </section>
       )}
@@ -573,7 +553,7 @@ export default function WorkflowRoadmap() {
               phase={phase}
               workflowKey={workflowKey}
               checks={checks}
-              toggleCheck={toggleCheck}
+              toggleCheck={updateCheck}
               onStudy={(guide, checkId) => setActiveStudy({ guide, checkId })}
               reload={() => setVersion((value) => value + 1)}
             />
@@ -609,7 +589,7 @@ export default function WorkflowRoadmap() {
         <StudyGuideModal
           guide={activeStudy.guide}
           completed={!!checks[activeStudy.checkId]}
-          onComplete={() => completeCheck(activeStudy.checkId)}
+          onComplete={() => updateCheck(activeStudy.checkId, true)}
           onClose={() => setActiveStudy(undefined)}
         />
       )}

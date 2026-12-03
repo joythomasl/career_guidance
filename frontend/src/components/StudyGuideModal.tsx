@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { StudyGuide } from "../data/studyGuides";
+import YouTubeEmbed from "./YouTubeEmbed";
 import "./PlacementPortal.css";
 
 interface StudyGuideModalProps {
@@ -110,14 +111,7 @@ export default function StudyGuideModal({
           </main>
           <aside className="study-video-column">
             <div className="study-video-card">
-              <div className="video-frame">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${guide.video.id}`}
-                  title={guide.video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
+              <YouTubeEmbed videoId={guide.video.id} title={guide.video.title} />
               <div className="video-copy">
                 <span>
                   <PlayCircle /> GUIDED VIDEO
@@ -130,6 +124,13 @@ export default function StudyGuideModal({
                   rel="noreferrer"
                 >
                   Open on YouTube <ExternalLink />
+                </a>
+                <a
+                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${guide.title} tutorial`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Search for another video <ExternalLink />
                 </a>
               </div>
             </div>

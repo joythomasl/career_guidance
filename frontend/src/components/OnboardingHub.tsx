@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BrainCircuit, Building2, Code2, Search } from "lucide-react";
+import { ArrowRight, BrainCircuit, Building2, Search } from "lucide-react";
 import CareerQuizModal from "./CareerQuizModal";
 import { Company, getCompanies, getRoles, Role, selectWorkflow } from "../placementApi";
 import "./SimpleHome.css";
@@ -35,10 +35,9 @@ export default function OnboardingHub() {
     <div className="simple-home">
       <div className="simple-home__content">
         <header className="simple-home__hero">
-          <p className="simple-home__eyebrow">JOB WAY</p>
-          <h1>Get ready for your next software role.</h1>
+          <h1>Plan your next career move</h1>
           <p className="simple-home__intro">
-            Choose a career path, prepare for a company, or start practicing.
+            Explore software roles, build a preparation roadmap, and practice for interviews.
           </p>
           <div className="simple-home__actions">
             <button className="simple-button simple-button--primary" onClick={() => setQuizOpen(true)}>
@@ -52,18 +51,14 @@ export default function OnboardingHub() {
 
         <section id="roles" className="simple-section">
           <div className="simple-section__heading">
-            <div>
-              <p className="simple-home__eyebrow">CAREER PATHS</p>
-              <h2>Choose a role</h2>
-            </div>
+            <h2>Choose a role</h2>
             <span>{roles.length} paths</span>
           </div>
           <div className="simple-role-grid">
             {roles.map((role) => (
-              <button className="simple-role-card" key={role.id} onClick={() => startWorkflow("role", role.id)}>
-                <span className="simple-role-card__icon"><Code2 size={18} /></span>
+              <button className="simple-role-card" key={role.id} type="button" onClick={() => startWorkflow("role", role.id)}>
                 <strong>{role.title}</strong>
-                <span>{role.summary}</span>
+                <span className="simple-role-card__summary">{role.summary}</span>
                 {role.key_topics.length > 0 && (
                   <span className="simple-role-card__topics">
                     Skills: {role.key_topics.slice(0, 4).join(" · ")}
@@ -78,10 +73,7 @@ export default function OnboardingHub() {
 
         <section className="simple-section simple-company-section">
           <div className="simple-section__heading">
-            <div>
-              <p className="simple-home__eyebrow">COMPANY PREPARATION</p>
-              <h2>Choose a company</h2>
-            </div>
+            <h2>Choose a company</h2>
             <Building2 size={20} />
           </div>
           <label className="simple-search">
@@ -123,7 +115,6 @@ export default function OnboardingHub() {
 
         <section className="simple-practice-card">
           <div>
-            <p className="simple-home__eyebrow">PRACTICE</p>
             <h2>Start with coding questions</h2>
             <p>Practice by topic and difficulty in the coding workspace.</p>
           </div>

@@ -2,7 +2,7 @@
 
 ## Current state
 
-The checked-in question catalog contains 14 questions. Most cover arrays, strings, hashing, stacks, heaps, graphs, dynamic programming, operating systems, databases, and networks. It does not yet contain enough domain questions to provide a distinct interview bank for all 12 role profiles.
+The checked-in question catalog contains 14 questions. Most cover arrays, strings, hashing, stacks, heaps, graphs, dynamic programming, operating systems, databases, and networks. It does not yet contain enough domain questions to provide a distinct interview bank for all 18 role profiles.
 
 Role roadmaps must match questions by the reviewed role skill map and question topics. A question tagged for a different role must not be used as a phase-wide fallback. Empty phases are shown as catalog gaps so the site does not imply that a generic algorithm problem prepares someone for a specialized role requirement.
 
@@ -22,6 +22,12 @@ Role roadmaps must match questions by the reviewed role skill map and question t
 | QA and automation engineering | Core algorithms and database/network basics | Boundary-value test design; property-based tests; flaky UI and retry-safe API tests |
 | Game development | Arrays, graphs, OS basics | Grid collision detection; entity update loops; constrained pathfinding and frame budgets |
 | Product and UX engineering | Core algorithms and graph-shaped state | Accessible interaction states; analytics event quality; resilient form and navigation flows |
+| Machine learning engineering | Arrays, matrices, graphs, dynamic programming | Feature leakage; model-serving latency; drift and evaluation metrics |
+| Data analysis and BI | SQL, databases, matrices, sorting | Cohort aggregation; metric definition; data-quality investigation and visualization choices |
+| Database administration | SQL, database indexing, OS, networks | Index and query-plan diagnosis; deadlocks; backup and recovery decisions |
+| Site reliability engineering | Graphs, OS, networks, distributed systems | SLOs and error budgets; incident triage; retry and circuit-breaker design |
+| Cloud architecture | Networking, databases, system design, security | High availability; least-privilege design; cost and resilience trade-offs |
+| IT support | OS, networks, security, troubleshooting | Connectivity diagnosis; account-access recovery; ticket prioritization and escalation |
 
 ## Data model and publishing workflow
 

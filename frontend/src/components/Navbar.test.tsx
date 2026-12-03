@@ -42,20 +42,22 @@ describe("Navbar", () => {
     expect(results.violations).toHaveLength(0);
   });
 
-  it("exposes an accessible theme selector", async () => {
+  it("shows the Career Guider navigation and closes the menu on Escape", async () => {
     const user = userEvent.setup();
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={["/practice"]}>
         <Navbar />
       </MemoryRouter>,
     );
 
-    const themeSelector = screen.getByRole("combobox", {
-      name: /color theme/i,
-    });
-    await user.selectOptions(themeSelector, "dark");
-
-    expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(localStorage.getItem("jobway-theme")).toBe("dark");
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Career Guider" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Practice" })).toHaveAttribute("aria-current", "page");
+    const toggle = screen.getByRole("button", { name: "Open navigation menu" });
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
   });
 });

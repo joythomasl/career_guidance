@@ -8,7 +8,6 @@ import {
   Code2,
   Filter,
   Search,
-  Sparkles,
   Target,
 } from "lucide-react";
 import RichQuestionText from "./RichQuestionText";
@@ -33,6 +32,7 @@ export default function PracticeHub() {
   const navigate = useNavigate();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
+  const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
   const [query, setQuery] = useState("");
   const [difficulty, setDifficulty] = useState<"All" | Difficulty>("All");
   const [topic, setTopic] = useState("All topics");
@@ -47,8 +47,10 @@ export default function PracticeHub() {
         if (!active) return;
         setQuestions(questionPool);
         setCompanies(companyPool.filter((item) => item.problem_count > 0));
+        setCatalogStatus("ready");
       } catch {
         if (!active) return;
+        setCatalogStatus((status) => status === "ready" ? status : "error");
       }
     };
     void refresh();
@@ -108,20 +110,13 @@ export default function PracticeHub() {
     <div className="portal-page practice-page">
       <header className="practice-hero">
         <div>
-          <div className="eyebrow">
-            <Sparkles size={15} /> INTENTIONAL PRACTICE
-          </div>
-          <h1>
-            Build patterns.
-            <br />
-            <span>Not streak anxiety.</span>
-          </h1>
+          <h1>Interview practice</h1>
           <p>
             Choose a topic or a target company, then work through verified
             questions at the right difficulty.
           </p>
         </div>
-        <div className="practice-stat-stack">
+        {catalogStatus === "ready" && <div className="practice-stat-stack">
           <div>
             <strong>
               {questions.filter((q) => q.type === "Programming").length}
@@ -132,26 +127,23 @@ export default function PracticeHub() {
             <strong>{companies.length}</strong>
             <span>company pools ready</span>
           </div>
-          <div>
-            <strong>10</strong>
-            <span>tests per submission</span>
-          </div>
-        </div>
+        </div>}
       </header>
 
-      <div className="practice-mode-switch" role="tablist">
+      <div className="practice-mode-switch" role="group" aria-label="Practice mode">
         <button
           className={mode === "dsa" ? "active" : ""}
+          aria-pressed={mode === "dsa"}
           onClick={() => setMode("dsa")}
         >
-          <Code2 /> Pure DSA practice<span>Topic-first preparation</span>
+          <Code2 /> Data structures and algorithms
         </button>
         <button
           className={mode === "company" ? "active" : ""}
+          aria-pressed={mode === "company"}
           onClick={() => setMode("company")}
         >
-          <Building2 /> Company-wise practice
-          <span>Targeted interview pools</span>
+          <Building2 /> Practice by company
         </button>
       </div>
 
@@ -177,10 +169,6 @@ export default function PracticeHub() {
 
       {featured && (
         <section className="featured-practice">
-          <div className="featured-kicker">
-            <span>START HERE</span>
-            <i />
-          </div>
           <div>
             <span className={`difficulty ${featured.difficulty.toLowerCase()}`}>
               {featured.difficulty}
@@ -264,7 +252,7 @@ export default function PracticeHub() {
                 {mode === "company" ? company.toUpperCase() : "ALL DSA"}{" "}
                 QUESTION SET
               </span>
-              <h2>{pool.length} problems matched</h2>
+              <h2>{catalogStatus === "ready" ? `${pool.length} problems matched` : "Practice questions"}</h2>
             </div>
             <span className="result-legend">
               <i className="easy" /> Easy <i className="medium" /> Medium{" "}
@@ -310,7 +298,12 @@ export default function PracticeHub() {
               </article>
             ))}
           </div>
-          {!pool.length && (
+          {catalogStatus !== "ready" && (
+            <p className="empty-practice" role="status">
+              {catalogStatus === "loading" ? "Loading practice questions…" : "Practice questions are temporarily unavailable."}
+            </p>
+          )}
+          {catalogStatus === "ready" && !pool.length && (
             <div className="empty-practice">
               <Search />
               <h3>No problems match this combination</h3>

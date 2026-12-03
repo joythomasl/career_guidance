@@ -48,6 +48,27 @@ const occupationCrosswalk: Record<string, Array<{ code: string; title: string }>
     { code: "15-1255.00", title: "Web and Digital Interface Designers" },
     { code: "15-1254.00", title: "Web Developers" },
   ],
+  ml_engineer: [
+    { code: "15-2051.00", title: "Data Scientists" },
+    { code: "15-1252.00", title: "Software Developers" },
+  ],
+  data_analyst: [
+    { code: "15-2051.00", title: "Data Scientists" },
+    { code: "15-1243.00", title: "Database Architects" },
+  ],
+  database_admin: [{ code: "15-1242.00", title: "Database Administrators" }],
+  site_reliability_swe: [
+    { code: "15-1244.00", title: "Network and Computer Systems Administrators" },
+    { code: "15-1252.00", title: "Software Developers" },
+  ],
+  cloud_architect: [
+    { code: "15-1241.00", title: "Computer Network Architects" },
+    { code: "15-1243.00", title: "Database Architects" },
+  ],
+  it_support: [
+    { code: "15-1232.00", title: "Computer User Support Specialists" },
+    { code: "15-1231.00", title: "Computer Network Support Specialists" },
+  ],
 };
 
 type OnetRow = {

@@ -34,7 +34,7 @@ test.describe('End-to-End Question Curation, Sandbox & Moodle XML Pipeline', () 
 
     console.log('--- Step 3: Verifying Faculty Staging Dashboard UI ---');
     await page.goto(`${frontendUrl}/staging`);
-    await expect(page).toHaveTitle(/frontend|Job Way/i);
+    await expect(page).toHaveTitle("Career Guider");
 
     const newQuestionCard = page.locator(`.staged-card[data-id="${questionId}"]`);
     await expect(newQuestionCard).toBeVisible({ timeout: 15000 });

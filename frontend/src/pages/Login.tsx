@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import axios from "axios";
 import { AlertCircle, Lock, Mail } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
@@ -11,7 +11,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate();
+  const { state } = useLocation();
   const login = useAuthStore((state) => state.login);
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -25,7 +25,6 @@ export default function Login() {
       );
       if (response.data?.success && response.data?.user) {
         login(response.data.user);
-        navigate("/dashboard");
       } else
         setError("Account services are not configured for this deployment.");
     } catch (err: unknown) {
@@ -44,7 +43,7 @@ export default function Login() {
       <div className="auth-card glass-panel animate-fade-in">
         <h2 className="auth-title">Welcome back</h2>
         <p className="auth-subtitle">
-          Log in securely to continue your Job Way progress.
+          Sign in to continue your Career Guider roadmap.
         </p>
         {error && (
           <div className="auth-error flex-center" role="alert">
@@ -93,7 +92,7 @@ export default function Login() {
         </form>
         <div className="auth-footer">
           <p>
-            Don’t have an account? <Link to="/signup">Sign up</Link>
+            Don’t have an account? <Link to="/signup" state={state}>Sign up</Link>
           </p>
         </div>
       </div>

@@ -24,7 +24,7 @@ Each imported role-skill row stores source details in `RoleSkillEvidence`; `Skil
 
 ## Role crosswalk
 
-The importer maps the 12 current Job Way profiles to O*NET-SOC occupations for software technology examples. Several Job Way profiles span multiple occupations (for example, backend roles include software development, systems analysis, and database architecture); the selected codes are listed next to each role in the importer. These are an initial curated crosswalk and should be reviewed as the catalog evolves.
+The importers map the current Job Way profiles to O*NET-SOC and ESCO occupations. Several Job Way profiles span multiple occupations (for example, backend roles include software development, systems analysis, and database architecture); the selected concepts and codes are listed next to each role in the importers. These are initial curated crosswalks and should be reviewed as the catalog evolves.
 
 ## Run / update
 

@@ -3,6 +3,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Login from "./pages/Login";
@@ -25,6 +26,17 @@ import AdminSkillMaps from "./pages/AdminSkillMaps";
 import { useAuthStore } from "./store/useAuthStore";
 import { API_BASE } from "./apiBase";
 import { useEffect, useState } from "react";
+
+function AccountRedirect({ isAdmin }: { isAdmin: boolean }) {
+  const { state } = useLocation();
+  if (state?.returnTo === "/workflow") {
+    return <Navigate to="/workflow" replace />;
+  }
+  if (typeof state?.returnTo === "string" && /^\/studio\/[^/\\?#]+$/.test(state.returnTo)) {
+    return <Navigate to={state.returnTo} state={{ practiceDraft: state.practiceDraft }} replace />;
+  }
+  return <Navigate to={isAdmin ? "/admin/interview-review" : "/dashboard"} replace />;
+}
 
 function App() {
   const { isAuthenticated, user, login, logout } = useAuthStore();
@@ -51,8 +63,8 @@ function App() {
     <Router>
       <div className="app-container">
         <Navbar />
-        <main className="container">
-          <p>Checking your session...</p>
+        <main className="app-content">
+          <p className="session-status" role="status">Checking your session…</p>
         </main>
       </div>
     </Router>
@@ -62,14 +74,14 @@ function App() {
     <Router>
       <div className="app-container">
         <Navbar />
-        <main>
+        <main className="app-content">
           <Routes>
             <Route path="/" element={<Navigate to="/prepare" replace />} />
             <Route
               path="/login"
               element={
                 isAuthenticated ? (
-                  <Navigate to={user?.role === "ADMIN" ? "/admin/interview-review" : "/dashboard"} replace />
+                  <AccountRedirect isAdmin={user?.role === "ADMIN"} />
                 ) : (
                   <Login />
                 )
@@ -79,7 +91,7 @@ function App() {
               path="/signup"
               element={
                 isAuthenticated ? (
-                  <Navigate to={user?.role === "ADMIN" ? "/admin/interview-review" : "/dashboard"} replace />
+                  <AccountRedirect isAdmin={user?.role === "ADMIN"} />
                 ) : (
                   <Signup />
                 )

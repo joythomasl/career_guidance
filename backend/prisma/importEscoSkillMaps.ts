@@ -56,6 +56,21 @@ const roleCrosswalk: RoleMap = {
     { uri: "http://data.europa.eu/esco/occupation/30ed83ba-cc89-4d9f-a59d-5c783c1da56e", title: "web designer" },
     { uri: "http://data.europa.eu/esco/occupation/96e20037-0a25-4bf6-a25e-808d1605d890", title: "user interface designer" },
   ],
+  ml_engineer: [
+    { uri: "http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8", title: "artificial intelligence engineer" },
+    { uri: "http://data.europa.eu/esco/occupation/258e46f9-0075-4a2e-adae-1ff0477e0f30", title: "data scientist" },
+  ],
+  data_analyst: [{ uri: "http://data.europa.eu/esco/occupation/d3edb8f8-3a06-47a0-8fb9-9b212c006aa2", title: "data analyst" }],
+  database_admin: [{ uri: "http://data.europa.eu/esco/occupation/8c57af09-719c-42b3-be40-6ed4946236cc", title: "database administrator" }],
+  site_reliability_swe: [{ uri: "http://data.europa.eu/esco/occupation/cc867bee-ab5c-427f-9244-f7a204d9574b", title: "cloud DevOps engineer" }],
+  cloud_architect: [
+    { uri: "http://data.europa.eu/esco/occupation/2fb96c6c-8d0b-4ef0-b1ee-3e493305e4eb", title: "cloud architect" },
+    { uri: "http://data.europa.eu/esco/occupation/349ee6f6-c295-4c38-9b98-48765b55280e", title: "cloud engineer" },
+  ],
+  it_support: [
+    { uri: "http://data.europa.eu/esco/occupation/aaeec9a7-dc57-4485-890c-86b3eef735f9", title: "ICT help desk agent" },
+    { uri: "http://data.europa.eu/esco/occupation/64c7d461-152c-477f-a8e2-c2c537e9d617", title: "ICT network technician" },
+  ],
 };
 
 type EscoSkillLink = { uri: string; title: string; skillType?: string };

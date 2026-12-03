@@ -85,8 +85,8 @@
 }
 
 .subtopic-btn.active {
-  background: rgba(99, 102, 241, 0.15);
-  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(119, 74, 46, 0.15);
+  border-color: rgba(119, 74, 46, 0.3);
   color: #fff;
   font-weight: 500;
 }
@@ -105,8 +105,8 @@
 }
 
 .subtopic-btn.active .topic-count {
-  background: var(--accent-primary);
-  color: #fff;
+  background: var(--button-sand);
+  color: var(--text-main);
 }
 
 .problems-main {
@@ -128,7 +128,7 @@
 }
 
 /* Reuse table styles from ProblemsList.css */
-.difficulty-tag.easy { color: #10b981; background: rgba(16, 185, 129, 0.1); }
+.difficulty-tag.easy { color: var(--accent-primary); background: rgba(119, 74, 46, 0.1); }
 .difficulty-tag.medium { color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
 .difficulty-tag.hard { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
 

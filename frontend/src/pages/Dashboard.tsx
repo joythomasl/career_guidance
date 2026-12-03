@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import type { CSSProperties } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -12,7 +11,6 @@ import {
   Network,
   Search,
   ShieldCheck,
-  Sparkles,
   Target,
   TerminalSquare,
 } from "lucide-react";
@@ -23,7 +21,6 @@ const categories = [
     id: "dsa",
     name: "Data Structures & Algorithms",
     icon: Code2,
-    color: "#635bff",
     description:
       "Build strong problem-solving skills with guided coding practice.",
   },
@@ -31,14 +28,12 @@ const categories = [
     id: "machine-learning",
     name: "Machine Learning",
     icon: BrainCircuit,
-    color: "#d946ef",
     description: "Learn models, neural networks, and practical AI foundations.",
   },
   {
     id: "computer-networks",
     name: "Computer Networks",
     icon: Network,
-    color: "#0ea5e9",
     description:
       "Understand how devices, servers, and the internet communicate.",
   },
@@ -46,21 +41,18 @@ const categories = [
     id: "system-design",
     name: "System Design",
     icon: Layout,
-    color: "#f97316",
     description: "Learn to design scalable and dependable software systems.",
   },
   {
     id: "dbms",
     name: "Databases & SQL",
     icon: Database,
-    color: "#ef4444",
     description: "Master SQL, indexing, transactions, and data modelling.",
   },
   {
     id: "cyber-security",
     name: "Cybersecurity",
     icon: ShieldCheck,
-    color: "#059669",
     description:
       "Learn safe coding, network security, and common vulnerabilities.",
   },
@@ -68,14 +60,12 @@ const categories = [
     id: "cloud-computing",
     name: "Cloud Computing",
     icon: Cloud,
-    color: "#2563eb",
     description: "Explore cloud platforms, deployment, and microservices.",
   },
   {
     id: "operating-systems",
     name: "Operating Systems",
     icon: TerminalSquare,
-    color: "#e11d48",
     description:
       "Understand memory, processes, threads, and computer resources.",
   },
@@ -98,22 +88,11 @@ export default function Dashboard() {
     <div className="dashboard-container animate-fade-in">
       <section className="dashboard-welcome" aria-labelledby="dashboard-title">
         <div>
-          <span className="dashboard-kicker">
-            <Sparkles /> YOUR JOB WAY DASHBOARD
-          </span>
-          <h1 id="dashboard-title">What would you like to do today?</h1>
+          <h1 id="dashboard-title">Learning dashboard</h1>
           <p>
             Pick up your roadmap, practice interview questions, or learn a core
-            subject. Everything is one click away.
+            subject.
           </p>
-        </div>
-        <div className="dashboard-streak">
-          <strong>Start</strong>
-          <span>
-            small today.
-            <br />
-            Build momentum.
-          </span>
         </div>
       </section>
 
@@ -128,7 +107,7 @@ export default function Dashboard() {
           <div>
             <small>DISCOVER</small>
             <h2>Choose a career</h2>
-            <p>Explore 12 jobs or take the guided career assessment.</p>
+            <p>Explore career paths or take the guided assessment.</p>
           </div>
           <ArrowRight />
         </button>
@@ -188,7 +167,6 @@ export default function Dashboard() {
               key={category.id}
               className="category-card"
               onClick={() => navigate(`/category/${category.id}`)}
-              style={{ "--category-color": category.color } as CSSProperties}
             >
               <span className="category-icon-wrapper">
                 <category.icon />

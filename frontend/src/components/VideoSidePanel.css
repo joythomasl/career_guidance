@@ -1,15 +1,24 @@
+.video-frame.youtube-frame {
+  min-height: 200px;
+}
+
+.video-frame.youtube-frame iframe {
+  display: block;
+  min-height: 200px;
+}
+
 .video-search-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  color: #8bb4ff;
+  color: var(--accent-primary);
   font-size: 0.76rem;
   text-decoration: none;
 }
 
 .video-search-link:hover {
-  color: #c2d7ff;
+  color: var(--accent-primary);
   text-decoration: underline;
 }
 

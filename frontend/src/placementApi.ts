@@ -1,4 +1,5 @@
 import { API_BASE as ACCOUNT_API_BASE } from "./apiBase";
+import { useAuthStore } from "./store/useAuthStore";
 
 export const API_BASE =
   import.meta.env.VITE_PLACEMENT_API ||
@@ -131,6 +132,7 @@ export function getLocalCheckpointChecks(
   mode: "role" | "company",
   targetId: string,
 ): Record<string, boolean> {
+  if (!useAuthStore.getState().isAuthenticated) return {};
   try {
     const value = JSON.parse(
       localStorage.getItem(`jobway-checks:${mode}:${targetId}`) || "{}",

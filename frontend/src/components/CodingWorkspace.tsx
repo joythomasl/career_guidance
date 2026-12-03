@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -14,6 +14,7 @@ import {
   Question,
 } from "../placementApi";
 import { API_BASE as ACCOUNT_API_BASE } from "../apiBase";
+import { useAuthStore } from "../store/useAuthStore";
 import RichQuestionText from "./RichQuestionText";
 import VideoSidePanel from "./VideoSidePanel";
 import "./PlacementPortal.css";
@@ -37,6 +38,7 @@ interface Execution {
 
 export default function CodingWorkspace() {
   const { questionId } = useParams();
+  const { pathname, state } = useLocation();
   const navigate = useNavigate();
   const [question, setQuestion] = useState<Question>();
   const [language, setLanguage] = useState<"python" | "java">("python");
@@ -45,46 +47,81 @@ export default function CodingWorkspace() {
   const [busy, setBusy] = useState(false);
   const [showAllCompanies, setShowAllCompanies] = useState(false);
   useEffect(() => {
+    let active = true;
+    const draft = state?.practiceDraft;
+    const draftLanguage = draft?.language === "java" ? "java" : "python";
     getQuestions().then((items) => {
+      if (!active) return;
       const selected = items.find(
         (item) => item.id === questionId || item.title_slug === questionId,
       );
       setQuestion(selected);
-      setCode(selected?.starter_code?.[language] || "");
+      setLanguage(draftLanguage);
+      setCode(typeof draft?.code === "string" ? draft.code : selected?.starter_code?.[draftLanguage] || "");
     });
-    // Loading a new question intentionally resets the editor.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questionId]);
+    return () => { active = false; };
+  }, [questionId, state]);
   const selectLanguage = (nextLanguage: "python" | "java") => {
     setLanguage(nextLanguage);
     setCode(question?.starter_code?.[nextLanguage] || "");
   };
   const companies = question?.companies || [];
   const visibleCompanies = showAllCompanies ? companies : companies.slice(0, 3);
+  const redirectToLogin = () => {
+    navigate("/login", { replace: true, state: { returnTo: pathname, practiceDraft: { code, language } } });
+  };
   const execute = async (mode: "run" | "submit") => {
     if (!question) return;
+    const { user, logout } = useAuthStore.getState();
+    if (mode === "submit" && !user) {
+      redirectToLogin();
+      return;
+    }
     setBusy(true);
     setOutput(undefined);
     try {
+      const isConceptualQuestion = question.type === "Conceptual";
+      const databaseQuestionId = question.is_database_question ? question.database_question_id : undefined;
+      // These practice endpoints evaluate answers without requiring an account.
+      // Validate the account session before using them to record completion.
+      if (mode === "submit" && (!databaseQuestionId || isConceptualQuestion)) {
+        const session = await fetch(`${ACCOUNT_API_BASE}/session`, { credentials: "include", cache: "no-store" });
+        if (session.status === 401) {
+          logout();
+          redirectToLogin();
+          return;
+        }
+        if (!session.ok) throw new Error("Could not verify your session. Try again shortly.");
+        const account = await session.json();
+        if (!account.success || account.user?.id !== user?.id) {
+          logout();
+          redirectToLogin();
+          return;
+        }
+      }
       let result: Execution;
-      if (question.is_database_question && question.database_question_id) {
-        const isConceptualQuestion = question.type === "Conceptual";
+      if (databaseQuestionId) {
         const endpoint = isConceptualQuestion
-          ? `/api/questions/${encodeURIComponent(question.database_question_id)}/self-check`
+          ? `/api/questions/${encodeURIComponent(databaseQuestionId)}/self-check`
           : mode === "run"
-            ? `/api/questions/${encodeURIComponent(question.database_question_id)}/run`
+            ? `/api/questions/${encodeURIComponent(databaseQuestionId)}/run`
             : "/submissions";
         const payload = isConceptualQuestion
           ? { answer: code }
           : mode === "run"
             ? { language, code }
-            : { questionId: question.database_question_id, language, code };
+            : { questionId: databaseQuestionId, language, code };
         const response = await fetch(`${ACCOUNT_API_BASE}${endpoint}`, {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
+        if (mode === "submit" && response.status === 401) {
+          logout();
+          redirectToLogin();
+          return;
+        }
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "Question could not be evaluated");
         result = mode === "run" ? data.data : data.result;
@@ -96,13 +133,13 @@ export default function CodingWorkspace() {
           source_code: code,
         });
       }
-      if (mode === "submit" && result.all_passed) {
+      if (mode === "submit" && result.all_passed && useAuthStore.getState().user?.id === user?.id) {
         markQuestionSolvedLocally(question.id);
         if (question.database_question_id && question.database_question_id !== question.id) {
           markQuestionSolvedLocally(question.database_question_id);
         }
         setQuestion((current) =>
-          current ? { ...current, solved: true } : current,
+          current?.id === question.id ? { ...current, solved: true } : current,
         );
       }
       setOutput(result);
@@ -277,9 +314,10 @@ export default function CodingWorkspace() {
           </div>
         </section>
         <VideoSidePanel
+          key={question.id}
           topic={question.related_videos?.topic_video}
           problem={question.related_videos?.problem_videos?.[0]}
-          topicSearch={`${question.topics[0] || question.category} data structures tutorial`}
+          topicSearch={`${question.topics[0] || question.category} programming tutorial`}
           problemSearch={`${question.title} solution walkthrough`}
         />
       </div>

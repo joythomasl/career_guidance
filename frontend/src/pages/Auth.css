@@ -1,18 +1,18 @@
 .auth-container {
-  min-height: calc(100vh - 80px); /* Adjust based on navbar height */
+  min-height: 100dvh;
   padding: 40px 24px;
 }
 
 .auth-card {
   width: 100%;
-  max-width: 400px;
-  padding: 40px;
+  max-width: 390px;
+  padding: clamp(22px, 5vw, 36px);
   display: flex;
   flex-direction: column;
 }
 
 .auth-title {
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: var(--text-main);
   margin-bottom: 8px;
@@ -79,4 +79,8 @@
 .auth-footer a {
   font-weight: 500;
   margin-left: 4px;
+}
+
+@media (max-width: 860px) {
+  .auth-container { min-height: calc(100dvh - 60px); padding: 24px 16px; }
 }

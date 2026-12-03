@@ -7383,7 +7383,7 @@
     "id": "core-os-scheduling",
     "title": "Processes, Threads & CPU Scheduling",
     "title_slug": "processes-threads-scheduling",
-    "source": "Job Way Core CS",
+    "source": "Career Guider Core CS",
     "type": "Conceptual",
     "difficulty": "Easy",
     "category": "OS",
@@ -8774,7 +8774,7 @@
     "id": "core-database-indexes",
     "title": "Database Indexes & Query Plans",
     "title_slug": "database-indexes",
-    "source": "Job Way Core CS",
+    "source": "Career Guider Core CS",
     "type": "Conceptual",
     "difficulty": "Medium",
     "category": "DBMS",
@@ -8806,15 +8806,15 @@
     "verified": true,
     "related_videos": {
       "topic_video": {
-        "video_id": "kBdlM6hNDAE",
-        "title": "Database Management Systems",
-        "channel": "Gate Smashers"
+        "video_id": "-qNSXK7s7_w",
+        "title": "Database Indexing Explained (with PostgreSQL)",
+        "channel": "Hussein Nasser"
       },
       "problem_videos": [
         {
-          "video_id": "fsG1XaZEa78",
-          "title": "Database Indexing",
-          "channel": "ByteByteGo"
+          "video_id": "P7EUFtjeAmI",
+          "title": "Postgres Explain Explained",
+          "channel": "Hussein Nasser"
         }
       ]
     },
@@ -9246,7 +9246,7 @@
     "id": "core-network-resilience",
     "title": "Reliable Network Services",
     "title_slug": "reliable-network-services",
-    "source": "Job Way Core CS",
+    "source": "Career Guider Core CS",
     "type": "Conceptual",
     "difficulty": "Hard",
     "category": "Networks",
@@ -9279,14 +9279,14 @@
     "related_videos": {
       "topic_video": {
         "video_id": "IPvYjXCsTg8",
-        "title": "Computer Networking",
-        "channel": "freeCodeCamp.org"
+        "title": "Computer Networking Full Course",
+        "channel": "Kunal Kushwaha"
       },
       "problem_videos": [
         {
-          "video_id": "L4_zFYnnn2Y",
-          "title": "Load Balancing",
-          "channel": "ByteByteGo"
+          "video_id": "qqRYkcta6IE",
+          "title": "TCP vs UDP Crash Course",
+          "channel": "Hussein Nasser"
         }
       ]
     },
@@ -11995,7 +11995,7 @@
     "verified": true,
     "related_videos": {
       "topic_video": {
-        "video_id": "K-RYzDZkzCI",
+        "video_id": "s4DPM8ct1pI",
         "title": "Binary Search",
         "channel": "NeetCode"
       },

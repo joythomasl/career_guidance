@@ -185,11 +185,6 @@ export default function CompanyChancesView() {
             accepted submission or completed learning checkpoint.
           </p>
         </div>
-        <div className="score-formula">
-          <span>50% company problems</span>
-          <span>25% topic transfer</span>
-          <span>25% roadmap completion</span>
-        </div>
       </header>
       {sections
         .filter(([key]) => groups[key].length)

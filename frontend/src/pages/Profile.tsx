@@ -8,7 +8,6 @@ import {
   Eye,
   MessageSquare,
   Code2,
-  Globe,
   Github,
 } from "lucide-react";
 import "./Profile.css";
@@ -199,15 +198,6 @@ export default function Profile() {
               className="social-link"
             >
               <Github size={16} /> github.com/
-              {profileData.username.toLowerCase()}
-            </a>
-            <a
-              href="https://jobway.dev"
-              target="_blank"
-              rel="noreferrer"
-              className="social-link"
-            >
-              <Globe size={16} /> jobway.dev/u/
               {profileData.username.toLowerCase()}
             </a>
           </div>

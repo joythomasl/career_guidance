@@ -8,7 +8,7 @@
 .job-prep-form input, .job-prep-form textarea, .job-prep-form select, .job-requirement select { width: 100%; padding: 10px 11px; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; color: var(--text-main); }
 .job-prep-form textarea { resize: vertical; }
 .job-prep-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.job-prep-note, .job-prep-alert { padding: 14px 16px; margin: 18px 0 0; border-radius: 7px; background: #f2f5f9; color: var(--text-main); }
+.job-prep-note, .job-prep-alert { padding: 14px 16px; margin: 18px 0 0; border-radius: 7px; background: var(--surface-inset); color: var(--text-main); }
 .job-prep-alert { background: #fff0f0; border: 1px solid #efc8ca; color: #842d32; }
 .job-prep-review, .job-prep-plan { margin-top: 28px; }
 .job-requirement, .job-plan-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .7fr); gap: 18px; align-items: center; padding: 17px 0; border-top: 1px solid var(--border-color); }
