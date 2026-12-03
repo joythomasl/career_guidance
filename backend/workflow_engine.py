@@ -21,11 +21,17 @@ def _id(question: dict[str, Any]) -> str:
     return str(question.get("id") or question.get("title_slug") or question.get("title"))
 
 
+def _normalize_topic(value: Any) -> str:
+    normalized = "".join(character for character in str(value).lower() if character.isalnum())
+    return normalized[:-1] if normalized.endswith("s") else normalized
+
+
 def _topics(question: dict[str, Any]) -> set[str]:
     raw = question.get("topics") or question.get("tags") or []
     if isinstance(raw, str):
         raw = raw.split(",")
-    return {str(value).strip().lower() for value in raw}
+    values = [*raw, question.get("category", "")]
+    return {_normalize_topic(value) for value in values if str(value).strip()}
 
 
 def _state_sets(user_state: dict[str, Any]) -> tuple[set[str], set[str]]:
@@ -69,12 +75,10 @@ def get_role_workflow(role_id: str, questions: list[dict[str, Any]], user_state:
     phases = []
     for definition in role["phases"]:
         number = int(definition["number"])
-        allowed = {str(topic).lower() for topic in definition.get("topics", [])}
+        allowed = {_normalize_topic(topic) for topic in definition.get("topics", [])}
         matches = [question for question in questions if number == int(question.get("workflow_phase", 1)) and (role_id in question.get("software_roles", []) or not question.get("software_roles")) and (not allowed or bool(_topics(question) & allowed))]
         if not matches:
             matches = [question for question in questions if number == int(question.get("workflow_phase", 1)) and (not allowed or bool(_topics(question) & allowed))]
-        if not matches:
-            matches = [question for question in questions if number == int(question.get("workflow_phase", 1))]
         phases.append(_phase_payload(number, definition["title"], definition.get("description", ""), matches, state))
     progress = round(sum(phase["progress_percentage"] for phase in phases) / 4, 1)
     return {"mode": "role", "target_id": role_id, "title": f"{role['title']} Workflow", "role": role, "phases": phases, "overall_progress": progress}

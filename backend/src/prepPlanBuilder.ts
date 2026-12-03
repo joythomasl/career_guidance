@@ -6,6 +6,7 @@ type SkillPlanNode = {
   category: string;
   phase: number;
   priority: number;
+  targetLevels: string[];
   sources: Array<Record<string, unknown>>;
   requirementIds: string[];
   evidenceIds: string[];
@@ -39,6 +40,7 @@ export async function buildPrepPlan(ownerId: string, jobTargetId: string) {
     skill: { id: string; name: string; category: string };
     phase: number;
     priority: number;
+    targetLevel?: string | null;
     source: Record<string, unknown>;
     requirementId?: string;
     evidenceId?: string;
@@ -49,6 +51,7 @@ export async function buildPrepPlan(ownerId: string, jobTargetId: string) {
       category: input.skill.category,
       phase: input.phase,
       priority: input.priority,
+      targetLevels: [],
       sources: [],
       requirementIds: [],
       evidenceIds: [],
@@ -58,16 +61,19 @@ export async function buildPrepPlan(ownerId: string, jobTargetId: string) {
     existing.sources.push(input.source);
     if (input.requirementId) existing.requirementIds.push(input.requirementId);
     if (input.evidenceId) existing.evidenceIds.push(input.evidenceId);
+    if (input.targetLevel && !existing.targetLevels.includes(input.targetLevel)) existing.targetLevels.push(input.targetLevel);
     nodes.set(input.skill.id, existing);
   };
 
   for (const requirement of target.requirements) {
     if (!requirement.skill) continue;
     const priority = requirement.kind === "REQUIRED" ? 100 : requirement.kind === "RESPONSIBILITY" ? 85 : requirement.kind === "PREFERRED" ? 70 : 45;
+    const roleSkill = target.roleProfile?.skills.find((item) => item.skillId === requirement.skillId);
     addNode({
       skill: requirement.skill,
-      phase: target.roleProfile?.skills.find((item) => item.skillId === requirement.skillId)?.phase || (requirement.kind === "REQUIRED" ? 1 : 3),
+      phase: roleSkill?.phase || (requirement.kind === "REQUIRED" ? 1 : 3),
       priority,
+      targetLevel: roleSkill?.targetLevel,
       requirementId: requirement.id,
       source: {
         type: `JOB_${requirement.kind}`,
@@ -84,7 +90,8 @@ export async function buildPrepPlan(ownerId: string, jobTargetId: string) {
       skill: roleSkill.skill,
       phase: roleSkill.phase,
       priority: Math.max(40, Math.min(65, roleSkill.importance * 0.65)),
-      source: { type: "ROLE_BASELINE", roleTitle: target.roleProfile?.title, roleProfileVersion: target.roleProfile?.version },
+      targetLevel: roleSkill.targetLevel,
+      source: { type: "ROLE_BASELINE", roleTitle: target.roleProfile?.title, roleProfileVersion: target.roleProfile?.version, targetLevel: roleSkill.targetLevel },
     });
   }
 
@@ -181,7 +188,7 @@ export async function buildPrepPlan(ownerId: string, jobTargetId: string) {
           phase: node.phase,
           orderIndex: orderIndex++,
           sourceType: sourceTypes.join("+") || "ROLE_BASELINE",
-          sourceDetails: { skillSources: sources, interviewReportCount: node.evidenceIds.length },
+          sourceDetails: { skillSources: sources, interviewReportCount: node.evidenceIds.length, roleTargetLevels: node.targetLevels },
         });
         continue;
       }
@@ -212,6 +219,7 @@ export async function buildPrepPlan(ownerId: string, jobTargetId: string) {
             difficulty: q.difficulty,
             sourceUrl: target.sourceUrl,
             skillSources: sources,
+            roleTargetLevels: node.targetLevels,
             interviewReportCount: questionEvidenceCount,
             interviewEvidenceIds: evidence.filter((report) => report.questionId === q.id).map((report) => report.id),
             expiredPosting: Boolean(target.validThrough && target.validThrough < new Date()),

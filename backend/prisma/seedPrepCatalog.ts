@@ -47,43 +47,57 @@ async function main() {
   for (const role of workflowPayload.roles || []) {
     await prisma.roleProfile.upsert({
       where: { id: role.id },
-      update: { title: role.title, summary: role.summary || "", version: 1, reviewed: true },
+      update: { title: role.title, summary: role.summary || "", reviewed: true },
       create: { id: role.id, title: role.title, summary: role.summary || "", version: 1, reviewed: true },
     });
     const topicPhase = new Map<string, number>();
     for (const phase of role.phases || []) {
-      for (const topic of phase.topics || []) topicPhase.set(normalizeSkillName(topic), phase.number);
+      for (const topic of phase.topics || []) {
+        const normalized = normalizeSkillName(topic);
+        const existingPhase = topicPhase.get(normalized);
+        if (existingPhase === undefined || phase.number < existingPhase) topicPhase.set(normalized, phase.number);
+      }
     }
+    const roleMap = new Map<string, { phase: number; importance: number }>();
     for (const topic of role.key_topics || []) {
       const skillId = skillByLabel.get(normalizeSkillName(topic));
       if (!skillId) continue;
-      await prisma.roleSkill.upsert({
-        where: { roleProfileId_skillId: { roleProfileId: role.id, skillId } },
-        update: { importance: 90, phase: topicPhase.get(normalizeSkillName(topic)) || 3 },
-        create: { roleProfileId: role.id, skillId, importance: 90, phase: topicPhase.get(normalizeSkillName(topic)) || 3 },
-      });
+      roleMap.set(skillId, { importance: 90, phase: topicPhase.get(normalizeSkillName(topic)) || 3 });
     }
     for (const phase of role.phases || []) {
       for (const topic of phase.topics || []) {
         const skillId = skillByLabel.get(normalizeSkillName(topic));
         if (!skillId) continue;
-        await prisma.roleSkill.upsert({
-          where: { roleProfileId_skillId: { roleProfileId: role.id, skillId } },
-          update: { phase: phase.number, importance: 70 },
-          create: { roleProfileId: role.id, skillId, phase: phase.number, importance: 70 },
+        const existing = roleMap.get(skillId);
+        roleMap.set(skillId, {
+          phase: Math.min(existing?.phase ?? phase.number, phase.number),
+          importance: existing?.importance ?? 70,
         });
       }
+    }
+    for (const [skillId, mapping] of roleMap) {
+      await prisma.roleSkill.upsert({
+        where: { roleProfileId_skillId: { roleProfileId: role.id, skillId } },
+        update: mapping,
+        create: { roleProfileId: role.id, skillId, ...mapping },
+      });
     }
   }
 
   const prerequisites: Array<[string, string]> = [
     ["Programming Fundamentals", "Data Structures"],
     ["Data Structures", "Algorithms"],
-    ["Algorithms", "Time and Space Complexity"],
-    ["SQL", "Data Modeling"],
+    ["Data Structures", "Trees"],
+    ["Data Structures", "Graphs"],
+    ["Data Structures", "Hash Tables"],
+    ["Algorithms", "Dynamic Programming"],
+    ["Data Modeling", "Database Systems"],
     ["Networking", "REST API Design"],
     ["Operating Systems", "Concurrency"],
     ["Database Systems", "Distributed Systems"],
+    ["Software Engineering", "Software Testing"],
+    ["Version Control", "Software Engineering"],
+    ["Security Fundamentals", "Cryptography"],
   ];
   for (const [before, after] of prerequisites) {
     const fromSkillId = skillByLabel.get(normalizeSkillName(before));
@@ -91,8 +105,8 @@ async function main() {
     if (!fromSkillId || !toSkillId || fromSkillId === toSkillId) continue;
     await prisma.skillRelation.upsert({
       where: { fromSkillId_toSkillId_kind: { fromSkillId, toSkillId, kind: "PREREQUISITE" } },
-      update: { reviewed: false },
-      create: { fromSkillId, toSkillId, kind: "PREREQUISITE", reviewed: false },
+      update: { reviewed: true },
+      create: { fromSkillId, toSkillId, kind: "PREREQUISITE", reviewed: true },
     });
   }
 

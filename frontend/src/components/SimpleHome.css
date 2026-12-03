@@ -20,6 +20,7 @@
 .simple-role-card__icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 7px; background: #eaf1fd; color: #2864d7; }
 .simple-role-card strong { font-size: .98rem; }
 .simple-role-card>span:nth-of-type(2) { color: #536176; font-size: .83rem; line-height: 1.45; }
+.simple-role-card__topics { color: #2864d7; font-size: .75rem; line-height: 1.45; }
 .simple-role-card__link { display: inline-flex; align-items: center; gap: 5px; margin-top: auto; color: #2864d7; font-size: .82rem; font-weight: 650; }
 .simple-empty { padding: 14px 0; color: #718096; font-size: .9rem; }
 .simple-search { display: flex; align-items: center; gap: 9px; max-width: 440px; padding: 0 11px; border: 1px solid #d9e0ea; border-radius: 7px; background: #fff; color: #718096; }

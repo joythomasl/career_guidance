@@ -9,6 +9,7 @@ import {
   Compass,
   LogOut,
   Map,
+  Network,
   Menu,
   User as UserIcon,
   X,
@@ -44,6 +45,7 @@ export default function Navbar() {
 
   const navItems = user?.role === "ADMIN" ? [
     { to: "/admin/interview-review", label: "Admin dashboard", icon: Briefcase },
+    { to: "/admin/skill-maps", label: "Role skill maps", icon: Network },
   ] : [
     { to: "/prepare", label: "Discover", icon: Compass },
     { to: "/workflow", label: "My plan", icon: Map },

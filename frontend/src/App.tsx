@@ -21,6 +21,7 @@ import SubmitInterviewQuestion from "./pages/SubmitInterviewQuestion";
 import ReviewInterviewQuestions from "./pages/ReviewInterviewQuestions";
 import JobTargetPrep from "./pages/JobTargetPrep";
 import AdminLogin from "./pages/AdminLogin";
+import AdminSkillMaps from "./pages/AdminSkillMaps";
 import { useAuthStore } from "./store/useAuthStore";
 import { API_BASE } from "./apiBase";
 import { useEffect, useState } from "react";
@@ -105,6 +106,7 @@ function App() {
             <Route path="/admin/login" element={user?.role === "ADMIN" ? <Navigate to="/admin/interview-review" replace /> : <AdminLogin />} />
             <Route path="/admin" element={<Navigate to="/admin/interview-review" replace />} />
             <Route path="/admin/interview-review" element={user?.role === "ADMIN" ? <ReviewInterviewQuestions /> : <Navigate to="/admin/login" replace />} />
+            <Route path="/admin/skill-maps" element={user?.role === "ADMIN" ? <AdminSkillMaps /> : <Navigate to="/admin/login" replace />} />
             <Route path="/studio/:questionId" element={<CodingWorkspace />} />
             <Route path="/companies/chances" element={<CompanyChancesView />} />
             <Route

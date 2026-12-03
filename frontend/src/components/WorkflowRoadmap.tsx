@@ -491,6 +491,28 @@ export default function WorkflowRoadmap() {
           <small>Submissions check themselves off</small>
         </div>
       </section>
+      {workflow.mode === "role" && workflow.skill_map && workflow.skill_map.length > 0 && (
+        <section className="roadmap-skill-map" aria-label="Role skill map">
+          <div>
+            <span className="eyebrow">ROLE SKILL MAP</span>
+            <h2>Skills this roadmap prepares you for</h2>
+            <p>These skills come from the reviewed preparation map for this role.</p>
+          </div>
+          <div className="roadmap-skill-map__phases">
+            {[1, 2, 3, 4].map((number) => {
+              const skills = workflow.skill_map?.filter((skill) => skill.phase === number) || [];
+              if (!skills.length) return null;
+              const phase = workflow.phases.find((item) => item.number === number);
+              return (
+                <div key={number}>
+                  <strong>{phase?.title || `Phase ${number}`}</strong>
+                  <div>{skills.map((skill) => <span key={skill.name} title={skill.category}>{skill.name}{skill.targetLevel ? ` · ${skill.targetLevel}` : ""}</span>)}</div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
       <div className="roadmap-stepper">
         {workflow.phases.map((phase) => {
           const details = phaseDetails[phase.number];
@@ -552,6 +574,14 @@ export default function WorkflowRoadmap() {
               onStudy={(guide, checkId) => setActiveStudy({ guide, checkId })}
               reload={() => setVersion((value) => value + 1)}
             />
+          {workflow.mode === "role" && phase.total === 0 && (
+            <aside className="roadmap-coverage-gap">
+              <strong>Role specific questions are missing for this phase.</strong>
+              <span>
+                {workflow.skill_map?.filter((skill) => skill.phase === phase.number).map((skill) => skill.name).join(", ") || "Add questions tagged for this role to the review queue."}
+              </span>
+            </aside>
+          )}
           </div>
         ))}
       </div>

@@ -43,7 +43,9 @@ export const starterSkills = [
   { name: "Full-Stack Development", category: "Web Development", aliases: ["Full stack", "Full-stack development"] },
   { name: "Mobile Development", category: "Software Engineering", aliases: ["Mobile development", "Android development", "iOS development"] },
   { name: "Human-Computer Interaction", category: "User Experience", aliases: ["HCI", "User experience", "UX"] },
+  { name: "User Interface Design", category: "User Experience", aliases: ["UI", "User interface", "UI design", "Interface design"] },
   { name: "Accessibility", category: "User Experience", aliases: ["Web accessibility", "Inclusive design"] },
+  { name: "Data Analytics", category: "AI and Data", aliases: ["Analytics", "Data analysis", "Data analytics"] },
   { name: "Version Control", category: "Software Engineering", aliases: ["Git", "Source control"] },
   { name: "Java", category: "Programming Languages", aliases: ["Java programming"] },
   { name: "Python", category: "Programming Languages", aliases: ["Python programming"] },
@@ -53,6 +55,7 @@ export const starterSkills = [
   { name: "Node.js", category: "Web Development", aliases: ["Node", "NodeJS"] },
   { name: "PostgreSQL", category: "Data", aliases: ["Postgres"] },
   { name: "Docker and Containers", category: "Cloud", aliases: ["Docker", "Containerization"] },
+  { name: "Cryptography", category: "Security", aliases: ["Cryptographic algorithms", "Encryption"] },
 ] as const;
 
 export function normalizeSkillName(value: string) {

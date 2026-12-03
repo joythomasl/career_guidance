@@ -64,6 +64,11 @@ export default function OnboardingHub() {
                 <span className="simple-role-card__icon"><Code2 size={18} /></span>
                 <strong>{role.title}</strong>
                 <span>{role.summary}</span>
+                {role.key_topics.length > 0 && (
+                  <span className="simple-role-card__topics">
+                    Skills: {role.key_topics.slice(0, 4).join(" · ")}
+                  </span>
+                )}
                 <span className="simple-role-card__link">View roadmap <ArrowRight size={15} /></span>
               </button>
             ))}

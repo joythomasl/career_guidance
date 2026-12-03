@@ -38,7 +38,7 @@ if (isProduction && configuredJwtSecret.length < 32)
   );
 const JWT_SECRET = configuredJwtSecret || randomBytes(32).toString("hex");
 const allowedOrigins = (
-  process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173"
+  process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
 )
   .split(",")
   .map((value) => value.trim())
@@ -155,7 +155,8 @@ const publicQuestion = (question: any) => {
   const tags = _metadata && Array.isArray(_metadata.tags)
     ? _metadata.tags.filter((value: unknown): value is string => typeof value === "string")
     : [];
-  return { ...safe, tags };
+  const sampleCases = parseTestCases(_testCases)?.slice(0, 1).map(({ input, expectedOutput }) => ({ input, expectedOutput })) || [];
+  return { ...safe, tags, sampleCases };
 };
 
 // Allow m1's frontend to talk to your backend
@@ -200,6 +201,29 @@ app.use("/api/staged", requireAdmin);
 app.use("/api/staged/*", requireAdmin);
 app.use("/api/admin/prep/*", requireAdmin);
 // Student job targets and deterministic preparation plans.
+app.get("/api/public/prep/roles", async (c) => {
+  const roles = await prisma.roleProfile.findMany({
+    where: { reviewed: true },
+    orderBy: { title: "asc" },
+    select: {
+      id: true,
+      title: true,
+      summary: true,
+      skills: {
+        where: { skill: { active: true } },
+        orderBy: [{ phase: "asc" }, { importance: "desc" }, { skill: { name: "asc" } }],
+        select: {
+          phase: true,
+          importance: true,
+          targetLevel: true,
+          skill: { select: { name: true, category: true } },
+        },
+      },
+    },
+  });
+  return c.json({ roles });
+});
+
 app.get("/api/prep-catalog", requireAuth, async (c) => {
   const [roles, skills] = await Promise.all([
     prisma.roleProfile.findMany({ where: { reviewed: true }, orderBy: { title: "asc" }, select: { id: true, title: true, summary: true } }),
@@ -305,6 +329,55 @@ app.get("/api/admin/users", requireAdmin, async (c) => {
 app.get("/api/admin/prep/skill-mappings", async (c) => {
   const requirements = await prisma.jobRequirement.findMany({ where: { mappingStatus: "NEEDS_REVIEW" }, orderBy: { createdAt: "asc" }, take: 200, include: { jobTarget: { select: { company: true, originalTitle: true, normalizedTitle: true, sourceUrl: true } } } });
   return c.json({ requirements });
+});
+
+app.get("/api/admin/prep/role-skill-maps", async (c) => {
+  const [roles, skills] = await Promise.all([
+    prisma.roleProfile.findMany({
+      orderBy: { title: "asc" },
+      include: { skills: { include: { skill: true }, orderBy: [{ phase: "asc" }, { importance: "desc" }] } },
+    }),
+    prisma.skill.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { name: "asc" }], select: { id: true, name: true, category: true } }),
+  ]);
+  return c.json({ roles, skills });
+});
+
+app.patch("/api/admin/prep/role-skill-maps/:roleId", verifyBrowserOrigin, requireAdmin, requireJson, async (c) => {
+  const roleId = c.req.param("roleId");
+  const body = await c.req.json().catch(() => ({}));
+  if (!Number.isInteger(body.version) || !Array.isArray(body.skills) || body.skills.length < 1 || body.skills.length > 200) {
+    return c.json({ error: "Send the current role version and between 1 and 200 skill mappings" }, 400);
+  }
+  const skillIds = body.skills.map((item: any) => item?.skillId);
+  if (skillIds.some((id: unknown) => typeof id !== "string") || new Set(skillIds).size !== skillIds.length || body.skills.some((item: any) =>
+    !Number.isInteger(item.phase) || item.phase < 1 || item.phase > 4 ||
+    !Number.isInteger(item.importance) || item.importance < 0 || item.importance > 100 ||
+    (item.targetLevel !== null && item.targetLevel !== undefined && (typeof item.targetLevel !== "string" || item.targetLevel.trim().length > 80))
+  )) return c.json({ error: "Each skill needs a unique ID, phase 1–4, importance 0–100, and optional target level" }, 400);
+
+  const activeSkills = await prisma.skill.findMany({ where: { id: { in: skillIds }, active: true }, select: { id: true } });
+  if (activeSkills.length !== skillIds.length) return c.json({ error: "Choose active skills from the catalog" }, 400);
+  const saved = await prisma.$transaction(async (tx) => {
+    const updated = await tx.roleProfile.updateMany({
+      where: { id: roleId, version: body.version },
+      data: { version: { increment: 1 }, reviewed: true },
+    });
+    if (!updated.count) return false;
+    await tx.roleSkill.deleteMany({ where: { roleProfileId: roleId } });
+    await tx.roleSkill.createMany({ data: body.skills.map((item: any) => ({
+      roleProfileId: roleId,
+      skillId: item.skillId,
+      phase: item.phase,
+      importance: item.importance,
+      targetLevel: typeof item.targetLevel === "string" ? item.targetLevel.trim().slice(0, 80) || null : null,
+    })) });
+    return true;
+  });
+  if (!saved) {
+    const exists = await prisma.roleProfile.findUnique({ where: { id: roleId }, select: { id: true } });
+    return exists ? c.json({ error: "This role map changed. Refresh before saving again." }, 409) : c.json({ error: "Role profile not found" }, 404);
+  }
+  return c.json({ success: true });
 });
 
 app.patch("/api/admin/prep/skill-mappings/:id", verifyBrowserOrigin, requireAdmin, requireJson, async (c) => {
@@ -661,6 +734,9 @@ app.post("/api/staged/:id/approve", verifyBrowserOrigin, requireAdmin, requireJs
           metadata: {
             constraints: staged.constraints || "",
             tags: staged.inputTags,
+            ...(isTheory && staged.curationMetadata && typeof staged.curationMetadata === "object" && !Array.isArray(staged.curationMetadata)
+              ? staged.curationMetadata as Record<string, unknown>
+              : {}),
             interviewEvidence: {
               attachmentPaths: Array.isArray(metadata.attachmentPaths) ? metadata.attachmentPaths : [],
               submittedBy: metadata.submittedBy || null,
@@ -1006,19 +1082,132 @@ app.post("/submissions", verifyBrowserOrigin, requireAuth, requireJson, async (c
     }
 
     let status: "Pass" | "Fail";
+    let passedCount = 0;
+    let totalCount = testCases.length;
     try {
       const verdict = await validateCode(runtime, code, testCases);
       status = verdict.allPassed ? "Pass" : "Fail";
+      passedCount = verdict.passedCount;
+      totalCount = verdict.totalCount;
     } catch {
       return c.json({ success: false, error: "Isolated grading is unavailable; retry shortly" }, 503);
     }
     const submission = await prisma.submission.create({
       data: { userId, questionId, code, language: runtime, status, gradedAt: new Date() },
     });
-    return c.json({ success: true, data: submission });
+    return c.json({
+      success: true,
+      data: submission,
+      result: { all_passed: status === "Pass", passed_count: passedCount, total_count: totalCount },
+    });
   } catch (error) {
     console.error("Submission error:", error instanceof Error ? error.name : "UnknownError");
     return c.json({ success: false, error: "Failed to record submission" }, 500);
+  }
+});
+
+app.post("/api/questions/:id/run", verifyBrowserOrigin, requireJson, async (c) => {
+  try {
+    const incoming = c.env?.incoming?.socket?.remoteAddress;
+    const address = incoming && isIP(incoming) ? incoming : "unknown";
+    if (!await consumeRateLimit(`practice-run:${address}`, 12, 60_000)) {
+      c.header("Retry-After", "60");
+      return c.json({ success: false, error: "Too many runs. Try again shortly." }, 429);
+    }
+
+    const body = await c.req.json();
+    const questionId = c.req.param("id");
+    const code = body?.code;
+    const language = body?.language;
+    const runtime = language === "python3" ? "python" : language;
+    if (typeof code !== "string" || !code.trim() || code.length > 50_000 || !programmingLanguages.includes(runtime)) {
+      return c.json({ success: false, error: "Enter code and choose a supported language" }, 400);
+    }
+
+    const question = await prisma.question.findUnique({
+      where: { id: questionId },
+      select: { type: true, testCases: true, gradingReviewedAt: true },
+    });
+    if (!question) return c.json({ success: false, error: "Question not found" }, 404);
+    const cases = parseTestCases(question.testCases);
+    if (question.type !== "Programming" || !question.gradingReviewedAt || !cases?.length) {
+      return c.json({ success: false, error: "Verified practice checks are unavailable for this question" }, 409);
+    }
+
+    const sample = cases.slice(0, 1);
+    const verdict = await validateCode(runtime, code, sample);
+    const displayText = (value: unknown) => typeof value === "string" ? value : JSON.stringify(value ?? "");
+    return c.json({
+      success: true,
+      data: {
+        all_passed: verdict.allPassed,
+        passed_count: verdict.passedCount,
+        total_count: verdict.totalCount,
+        results: (verdict.results || []).map((result, index) => ({
+          test_case: index + 1,
+          status: result.passed ? "Passed" : "Failed",
+          input: displayText(sample[index]?.input),
+          expected: displayText(result.expectedOutput),
+          actual: displayText(result.actualOutput),
+          runtime_ms: result.timeMs || 0,
+        })),
+      },
+    });
+  } catch (error) {
+    console.error("Practice run error:", error instanceof Error ? error.name : "UnknownError");
+    return c.json({ success: false, error: "Isolated practice runner is unavailable; retry shortly" }, 503);
+  }
+});
+
+app.post("/api/questions/:id/self-check", verifyBrowserOrigin, requireJson, async (c) => {
+  try {
+    const incoming = c.env?.incoming?.socket?.remoteAddress;
+    const address = incoming && isIP(incoming) ? incoming : "unknown";
+    if (!await consumeRateLimit(`practice-self-check:${address}`, 20, 60_000)) {
+      c.header("Retry-After", "60");
+      return c.json({ success: false, error: "Too many checks. Try again shortly." }, 429);
+    }
+
+    const body = await c.req.json();
+    const answer = typeof body?.answer === "string" ? body.answer.trim() : "";
+    if (answer.length < 10 || answer.length > 8_000) {
+      return c.json({ success: false, error: "Write an answer between 10 and 8,000 characters" }, 400);
+    }
+    const question = await prisma.question.findUnique({
+      where: { id: c.req.param("id") },
+      select: { type: true, metadata: true },
+    });
+    if (!question) return c.json({ success: false, error: "Question not found" }, 404);
+    if (question.type !== "Theory") return c.json({ success: false, error: "This question requires code practice" }, 409);
+
+    const metadata = question.metadata && typeof question.metadata === "object" && !Array.isArray(question.metadata)
+      ? question.metadata as Record<string, unknown>
+      : {};
+    const expected = [
+      ...(Array.isArray(metadata.expected_keywords) ? metadata.expected_keywords : []),
+      ...(Array.isArray(metadata.expected_concepts) ? metadata.expected_concepts : []),
+    ].filter((value): value is string => typeof value === "string" && value.trim().length > 1).slice(0, 30);
+    if (!expected.length) return c.json({ success: false, error: "A maintainer has not configured this self-check yet" }, 409);
+
+    const normalizedAnswer = answer.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const matched = expected.filter((phrase) => {
+      const normalizedPhrase = phrase.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      return normalizedPhrase && normalizedAnswer.includes(normalizedPhrase);
+    });
+    const threshold = Math.max(1, Math.ceil(expected.length * 0.6));
+    return c.json({
+      success: true,
+      data: {
+        conceptual: true,
+        all_passed: matched.length >= threshold,
+        matched_key_points: matched,
+        passed_count: matched.length,
+        total_count: expected.length,
+      },
+    });
+  } catch (error) {
+    console.error("Theory self-check error:", error instanceof Error ? error.name : "UnknownError");
+    return c.json({ success: false, error: "Could not check this answer right now" }, 500);
   }
 });
 

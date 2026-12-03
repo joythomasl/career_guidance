@@ -15,7 +15,7 @@ describe("Navbar", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("keeps logout available when revocation fails", async () => {
-    useAuthStore.setState({ user: { id: "fixture-user", username: "Learner" }, isAuthenticated: true });
+    useAuthStore.setState({ user: { id: "fixture-user", username: "Learner", role: "STUDENT" }, isAuthenticated: true });
     const request = vi.fn()
       .mockResolvedValueOnce(Response.json({ success: false }, { status: 503 }))
       .mockResolvedValueOnce(Response.json({ success: true }));

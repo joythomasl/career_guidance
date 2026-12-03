@@ -40,6 +40,8 @@ Deploy from `frontend/` with `vercel --prod`.
 
 The Hono service exports its application for Vercel and requires PostgreSQL. Configure a pooled `DATABASE_URL`, a direct `DIRECT_URL`, a random `JWT_SECRET`, and explicit `CORS_ORIGINS`. For verified grading, set `EXECUTOR_URL` and `EXECUTOR_TOKEN` on the account service as well.
 
+Configure `GROQ_API_KEY` only as a backend secret. The backend shares Groq calls through a PostgreSQL-backed per-minute request cap (`GROQ_REQUESTS_PER_MINUTE`, default `20`) and retries rate-limit or temporary server errors (`GROQ_MAX_RETRIES`, default `2`), honoring Groq's `Retry-After` header. Set the request cap at or below the lowest RPM quota among the models you use; token quotas can still require retries. Groq quotas are project/organization scoped, so rotating API keys does not add quota. Keep one authorized project key in the backend secret store rather than rotating keys to work around provider limits.
+
 Apply the additive schema update to an existing database before switching traffic to the new app. Run this from `backend/` against the intended direct connection.
 
 ```sh

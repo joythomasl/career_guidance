@@ -44,8 +44,10 @@ export async function validateCode(
   }
   return result as {
     allPassed: boolean;
+    passedCount: number;
+    totalCount: number;
     stage?: string;
     error?: string;
-    results?: { passed: boolean; actualOutput?: string; expectedOutput?: string; error?: string }[];
+    results?: { passed: boolean; actualOutput?: string; expectedOutput?: string; error?: string; timeMs?: number }[];
   };
 }
