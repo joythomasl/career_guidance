@@ -511,6 +511,9 @@ export default function WorkflowRoadmap() {
               );
             })}
           </div>
+          <p className="roadmap-skill-map__attribution">
+            Includes information from the <a href="https://www.onetcenter.org/database.html" target="_blank" rel="noreferrer">O*NET 31.0 Database</a> by USDOL/ETA, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. O*NET® is a trademark of USDOL/ETA. This service uses the <a href="https://esco.ec.europa.eu/en/about-esco/faq" target="_blank" rel="noreferrer">ESCO classification</a> of the European Commission. Job Way adapted the occupational links for its roles; these mappings are not endorsed by the source organizations.
+          </p>
         </section>
       )}
       <div className="roadmap-stepper">
