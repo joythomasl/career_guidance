@@ -17,10 +17,45 @@ import WorkflowRoadmap from "./components/WorkflowRoadmap";
 import CodingWorkspace from "./components/CodingWorkspace";
 import CompanyChancesView from "./components/CompanyChancesView";
 import PracticeHub from "./components/PracticeHub";
+import SubmitInterviewQuestion from "./pages/SubmitInterviewQuestion";
+import ReviewInterviewQuestions from "./pages/ReviewInterviewQuestions";
+import JobTargetPrep from "./pages/JobTargetPrep";
+import AdminLogin from "./pages/AdminLogin";
 import { useAuthStore } from "./store/useAuthStore";
+import { API_BASE } from "./apiBase";
+import { useEffect, useState } from "react";
 
 function App() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user, login, logout } = useAuthStore();
+  const [sessionChecked, setSessionChecked] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const sessionPath = window.location.pathname.startsWith("/admin")
+      ? "/admin/session"
+      : "/session";
+    fetch(`${API_BASE}${sessionPath}`, { credentials: "include" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Session is not valid");
+        const body = await response.json();
+        if (body.success && body.user) login(body.user);
+        else throw new Error("Session is not valid");
+      })
+      .catch(() => logout())
+      .finally(() => { if (active) setSessionChecked(true); });
+    return () => { active = false; };
+  }, [login, logout]);
+
+  if (!sessionChecked) return (
+    <Router>
+      <div className="app-container">
+        <Navbar />
+        <main className="container">
+          <p>Checking your session...</p>
+        </main>
+      </div>
+    </Router>
+  );
 
   return (
     <Router>
@@ -33,7 +68,7 @@ function App() {
               path="/login"
               element={
                 isAuthenticated ? (
-                  <Navigate to="/dashboard" replace />
+                  <Navigate to={user?.role === "ADMIN" ? "/admin/interview-review" : "/dashboard"} replace />
                 ) : (
                   <Login />
                 )
@@ -43,7 +78,7 @@ function App() {
               path="/signup"
               element={
                 isAuthenticated ? (
-                  <Navigate to="/dashboard" replace />
+                  <Navigate to={user?.role === "ADMIN" ? "/admin/interview-review" : "/dashboard"} replace />
                 ) : (
                   <Signup />
                 )
@@ -63,8 +98,13 @@ function App() {
             <Route path="/problems" element={<ProblemsList />} />
             <Route path="/problems/:id" element={<ProblemDetails />} />
             <Route path="/prepare" element={<OnboardingHub />} />
+            <Route path="/prepare-job" element={<JobTargetPrep />} />
             <Route path="/workflow" element={<WorkflowRoadmap />} />
             <Route path="/practice" element={<PracticeHub />} />
+            <Route path="/share-interview-question" element={<SubmitInterviewQuestion />} />
+            <Route path="/admin/login" element={user?.role === "ADMIN" ? <Navigate to="/admin/interview-review" replace /> : <AdminLogin />} />
+            <Route path="/admin" element={<Navigate to="/admin/interview-review" replace />} />
+            <Route path="/admin/interview-review" element={user?.role === "ADMIN" ? <ReviewInterviewQuestions /> : <Navigate to="/admin/login" replace />} />
             <Route path="/studio/:questionId" element={<CodingWorkspace />} />
             <Route path="/companies/chances" element={<CompanyChancesView />} />
             <Route

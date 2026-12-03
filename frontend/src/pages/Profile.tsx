@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import axios from "axios";
 import { useAuthStore } from "../store/useAuthStore";
+import { API_BASE } from "../apiBase";
 import {
   CheckCircle,
   Award,
@@ -11,10 +12,6 @@ import {
   Github,
 } from "lucide-react";
 import "./Profile.css";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  (import.meta.env.DEV ? "http://127.0.0.1:3000" : "");
 
 interface UserData {
   username: string;

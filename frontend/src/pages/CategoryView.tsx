@@ -2,11 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { ChevronRight, Circle, AlertCircle, ArrowLeft } from "lucide-react";
+import { API_BASE } from "../apiBase";
 import "./CategoryView.css";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  (import.meta.env.DEV ? "http://127.0.0.1:3000" : "");
 
 // Removed hardcoded categorySubtopics
 

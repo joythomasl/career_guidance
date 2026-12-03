@@ -1,0 +1,18 @@
+.interview-page { max-width: 850px; margin: 44px auto; padding: 0 22px 56px; }
+.interview-card { padding: 32px; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; }
+.interview-eyebrow, .review-eyebrow { color: var(--accent-primary); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.interview-card h1 { margin: 6px 0 8px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+.interview-intro { max-width: 680px; color: var(--text-secondary); }
+.interview-form { display: grid; gap: 18px; margin-top: 25px; }
+.interview-form label, .review-connect label { display: grid; gap: 7px; font-weight: 650; }
+.interview-form input:not([type=file]), .interview-form textarea, .review-connect input { width: 100%; padding: 11px 12px; border: 1px solid var(--border-color); border-radius: 7px; background: #fff; color: var(--text-main); }
+.interview-form textarea { resize: vertical; }
+.interview-form small { color: var(--text-muted); font-weight: 400; }
+.interview-form input[type=file] { padding: 10px; border: 1px dashed var(--border-highlight); border-radius: 7px; background: var(--bg-main); }
+.interview-form > button { justify-self: start; min-width: 175px; }
+.interview-form > button:disabled { opacity: .65; cursor: wait; }
+.interview-evidence-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.interview-alert { display: grid; gap: 4px; padding: 13px 15px; border-radius: 7px; }
+.interview-alert.error { color: #8c2e34; background: #fff0f0; border: 1px solid #f1c5c7; }
+.interview-alert.success { color: #1d6347; background: #effaf4; border: 1px solid #c3e7d1; }
+@media (max-width: 600px) { .interview-page { margin-top: 24px; padding-inline: 14px; } .interview-card { padding: 22px 18px; } .interview-evidence-fields { grid-template-columns: 1fr; } }

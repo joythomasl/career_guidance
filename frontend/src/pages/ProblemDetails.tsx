@@ -2,11 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { ArrowLeft, AlertCircle, FileCode } from "lucide-react";
+import { API_BASE } from "../apiBase";
 import "./ProblemDetails.css";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  (import.meta.env.DEV ? "http://127.0.0.1:3000" : "");
 
 interface TestCase {
   input: unknown;

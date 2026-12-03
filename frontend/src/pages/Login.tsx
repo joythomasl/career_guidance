@@ -3,11 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { AlertCircle, Lock, Mail } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
+import { API_BASE } from "../apiBase";
 import "./Auth.css";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  (import.meta.env.DEV ? "http://127.0.0.1:3000" : "");
 
 export default function Login() {
   const [email, setEmail] = useState("");

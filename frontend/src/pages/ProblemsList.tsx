@@ -2,11 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { Circle, AlertCircle } from "lucide-react";
+import { API_BASE } from "../apiBase";
 import "./ProblemsList.css";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE ||
-  (import.meta.env.DEV ? "http://127.0.0.1:3000" : "");
 
 interface Question {
   id: string;

@@ -11,7 +11,7 @@ Set these GitHub Actions secrets on the repository:
 - `FEEDER_API_URL`: the HTTPS origin of the Hono backend, without `/api/ingest` or another path.
 - `SCRAPER_API_TOKEN`: a random token with at least 32 characters.
 
-Set the same token as `SCRAPER_API_TOKEN` in the backend service. `INGEST_TOKEN` is accepted as a compatibility alias. The scraper token is separate from `ADMIN_API_TOKEN`, `JWT_SECRET`, `EXECUTOR_TOKEN`, and all Groq credentials. Never put provider credentials in the scraper environment.
+Set the same token as `SCRAPER_API_TOKEN` in the backend service. `INGEST_TOKEN` is accepted as a compatibility alias. The scraper token is separate from admin account sessions, `JWT_SECRET`, `EXECUTOR_TOKEN`, and all Groq credentials. Never put provider credentials in the scraper environment.
 
 Apply the additive Prisma schema change before enabling the workflow. This checkout has no prior migration history, so synchronize its existing schema with:
 

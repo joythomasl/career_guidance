@@ -4,6 +4,7 @@ interface User {
   id: string;
   username: string;
   email?: string;
+  role: "STUDENT" | "ADMIN";
 }
 interface AuthState {
   user: User | null;
@@ -23,7 +24,7 @@ export const useAuthStore = create<AuthState>((set) => {
         typeof candidate.id === "string" &&
         typeof candidate.username === "string"
       )
-        initialUser = candidate;
+        initialUser = { ...candidate, role: candidate.role === "ADMIN" ? "ADMIN" : "STUDENT" };
     } catch {
       localStorage.removeItem("jobway-user");
     }

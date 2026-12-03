@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
+import { API_BASE } from "../apiBase";
 import {
   BookOpen,
   Briefcase,
@@ -22,13 +23,10 @@ export default function Navbar() {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
-    const apiBase =
-      import.meta.env.VITE_API_BASE ||
-      (import.meta.env.DEV ? "http://127.0.0.1:3000" : "");
     setLoggingOut(true);
     setLogoutError("");
     try {
-      const response = await fetch(`${apiBase}/logout`, {
+      const response = await fetch(`${API_BASE}/logout`, {
         method: "POST",
         credentials: "include",
       });
@@ -44,11 +42,15 @@ export default function Navbar() {
     }
   };
 
-  const navItems = [
+  const navItems = user?.role === "ADMIN" ? [
+    { to: "/admin/interview-review", label: "Admin dashboard", icon: Briefcase },
+  ] : [
     { to: "/prepare", label: "Discover", icon: Compass },
     { to: "/workflow", label: "My plan", icon: Map },
+    ...(isAuthenticated ? [{ to: "/prepare-job", label: "Job prep", icon: Briefcase }] : []),
     { to: "/dashboard", label: "Learn", icon: BookOpen },
     { to: "/practice", label: "Practice", icon: Code2 },
+    ...(isAuthenticated ? [{ to: "/share-interview-question", label: "Share question", icon: BookOpen }] : []),
     {
       to: "/companies/chances",
       label: "Readiness",
@@ -102,7 +104,7 @@ export default function Navbar() {
           <div className="nav-account">
             {isAuthenticated ? (
               <div className="auth-group flex-center">
-              <Link to="/profile" className="nav-user flex-center">
+              <Link to={user?.role === "ADMIN" ? "/admin/interview-review" : "/profile"} className="nav-user flex-center">
                 <UserIcon size={18} />
                 <span>{user?.username}</span>
               </Link>
@@ -122,6 +124,9 @@ export default function Navbar() {
                 </Link>
                 <Link to="/signup" className="btn-primary">
                   Sign up
+                </Link>
+                <Link to="/admin/login" className="nav-login">
+                  Admin
                 </Link>
               </div>
             )}
