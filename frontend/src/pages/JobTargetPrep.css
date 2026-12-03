@@ -1,0 +1,21 @@
+.job-prep { max-width: 1050px; margin: 40px auto; padding: 0 20px 64px; }
+.job-prep-card { background: #fff; border: 1px solid var(--border-color); border-radius: 10px; padding: 30px; }
+.job-prep-eyebrow { margin: 0; color: var(--accent-primary); font-size: .78rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.job-prep-card > h1 { margin: 6px 0 8px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+.job-prep-card > p:not(.job-prep-eyebrow) { color: var(--text-secondary); max-width: 800px; }
+.job-prep-form { display: grid; gap: 18px; margin-top: 24px; }
+.job-prep-form label { display: grid; gap: 7px; font-weight: 650; }
+.job-prep-form input, .job-prep-form textarea, .job-prep-form select, .job-requirement select { width: 100%; padding: 10px 11px; border: 1px solid var(--border-color); border-radius: 6px; background: #fff; color: var(--text-main); }
+.job-prep-form textarea { resize: vertical; }
+.job-prep-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.job-prep-note, .job-prep-alert { padding: 14px 16px; margin: 18px 0 0; border-radius: 7px; background: #f2f5f9; color: var(--text-main); }
+.job-prep-alert { background: #fff0f0; border: 1px solid #efc8ca; color: #842d32; }
+.job-prep-review, .job-prep-plan { margin-top: 28px; }
+.job-requirement, .job-plan-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .7fr); gap: 18px; align-items: center; padding: 17px 0; border-top: 1px solid var(--border-color); }
+.job-requirement p, .job-plan-item p { margin: 6px 0; color: var(--text-secondary); }
+.job-requirement small, .job-plan-item small, .job-plan-item > span { color: var(--text-muted); font-size: .85rem; }
+.job-requirement-controls { display: grid; gap: 8px; }
+.job-prep-review > button { margin-top: 18px; }
+.job-plan-item { display: block; }
+.job-plan-item h3 { margin: 7px 0; }
+@media (max-width: 650px) { .job-prep { margin-top: 24px; padding-inline: 14px; } .job-prep-card { padding: 22px 18px; } .job-prep-grid, .job-requirement { grid-template-columns: 1fr; } }
