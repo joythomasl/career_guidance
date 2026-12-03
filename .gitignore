@@ -1,0 +1,17 @@
+# Dependencies and generated output
+**/node_modules/
+**/dist/
+**/__pycache__/
+*.py[cod]
+coverage/
+
+# Local secrets and private question bank
+.env
+.env.*
+!.env.example
+backend/questions.private.json
+
+# Local editor files
+.vscode/
+.idea/
+.DS_Store
