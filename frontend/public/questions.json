@@ -1731,15 +1731,23 @@
         "recency_weight": 0.4
       }
     ],
-    "description": "Read n, then n integers, then a target. Print the zero-based indices of the first pair whose values sum to the target.",
+    "description": "Given an integer array, find two distinct positions whose values add to a target. Return the pair of zero-based indices in increasing order. If several pairs work, choose the pair with the smallest second index; break any remaining tie with the smallest first index. The input guarantees exactly one pair.\n\nInput format: n, followed by n integers, followed by the target integer; values may be separated by spaces or newlines.\nOutput format: the two indices i j.\n\nConstraints: 2 ? n ? 100,000; ?10? ? value, target ? 10?; exactly one answer exists.",
     "constraints": [
-      "2 ≤ n ≤ 10^5",
-      "Exactly one answer exists"
+      "2 ? n ? 100,000",
+      "?10? ? each value and target ? 10?",
+      "Exactly one answer exists",
+      "Return indices in increasing order; choose the lexicographically smallest valid pair."
     ],
     "examples": [
       {
         "input": "4\n2 7 11 15\n9",
-        "output": "0 1"
+        "output": "0 1",
+        "explanation": "Values at indices 0 and 1 sum to 9."
+      },
+      {
+        "input": "4\n3 3 5 7\n6",
+        "output": "0 1",
+        "explanation": "The two distinct occurrences of 3 form the required pair."
       }
     ],
     "starter_code": {
@@ -3283,11 +3291,17 @@
         "recency_weight": 0.4
       }
     ],
-    "description": "Read one string and print the length of its longest substring with no repeated character.",
+    "description": "For a single line of text, find the length of the longest contiguous substring in which every character appears at most once. Characters are case-sensitive, and spaces and punctuation count as characters. A substring must be contiguous; a subsequence is not sufficient.\n\nInput format: one line, containing at most 50,000 ASCII characters. The line may be empty.\nOutput format: one integer, the maximum substring length.\n\nConstraints: 0 ? line length ? 50,000.",
     "examples": [
       {
         "input": "abcabcbb",
-        "output": "3"
+        "output": "3",
+        "explanation": "One maximum substring is abc."
+      },
+      {
+        "input": "pwwkew",
+        "output": "3",
+        "explanation": "The substring wke has length 3; pww is not valid because w repeats."
       }
     ],
     "starter_code": {
@@ -3314,7 +3328,12 @@
           "channel": "NeetCode"
         }
       ]
-    }
+    },
+    "constraints": [
+      "0 ? line length ? 50,000",
+      "Input is one ASCII line; spaces and punctuation are valid characters",
+      "Character comparisons are case-sensitive"
+    ]
   },
   {
     "id": "lc-trapping-rain-water",
@@ -4393,11 +4412,17 @@
         "recency_weight": 0.4
       }
     ],
-    "description": "Read space-separated bar heights and print the total trapped rain water.",
+    "description": "An elevation map is represented by non-negative bar heights, where each bar has unit width. After rainfall, water can collect above a bar only when there are taller boundaries on both sides. Compute the total number of unit-width water blocks trapped across the map.\n\nInput format: n space-separated non-negative integers, one height per bar. An empty line represents no bars.\nOutput format: one integer, the total trapped water.\n\nConstraints: 0 ? n ? 20,000; 0 ? height[i] ? 100,000.",
     "examples": [
       {
         "input": "0 1 0 2 1 0 1 3 2 1 2 1",
-        "output": "6"
+        "output": "6",
+        "explanation": "The valleys hold a total of 6 units of water."
+      },
+      {
+        "input": "4 2 0 3 2 5",
+        "output": "9",
+        "explanation": "Water is bounded by the bars on both sides and totals 9 units."
       }
     ],
     "starter_code": {
@@ -4424,7 +4449,12 @@
           "channel": "NeetCode"
         }
       ]
-    }
+    },
+    "constraints": [
+      "0 ? n ? 20,000",
+      "0 ? height[i] ? 100,000",
+      "Each bar has width 1; report total trapped units"
+    ]
   },
   {
     "id": "lc-valid-parentheses",
@@ -4547,7 +4577,7 @@
       "Zoho",
       "ZS Associates"
     ],
-    "description": "Read a bracket string and print true when it is balanced, otherwise false.",
+    "description": "Determine whether a string containing only (), {}, and [] is a valid bracket sequence. Every opening bracket must be closed by the same bracket type, and pairs must close in last-in-first-out order. The empty string is valid.\n\nInput format: one line containing the bracket string; it may be empty.\nOutput format: lowercase true if the entire string is valid, otherwise lowercase false.\n\nConstraints: 0 ? string length ? 100,000; only the six bracket characters are present.",
     "starter_code": {
       "python": "s = input().strip()\n# print true or false\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -5876,6 +5906,23 @@
         "window": "all_time",
         "recency_weight": 0.4
       }
+    ],
+    "constraints": [
+      "0 ? string length ? 100,000",
+      "Input contains only (, ), {, }, [, and ]",
+      "The empty string is valid"
+    ],
+    "examples": [
+      {
+        "input": "()[]{}",
+        "output": "true",
+        "explanation": "Each bracket closes the most recent unmatched opening bracket of its type."
+      },
+      {
+        "input": "([)]",
+        "output": "false",
+        "explanation": "The closing parenthesis crosses the still-open square bracket."
+      }
     ]
   },
   {
@@ -5943,7 +5990,7 @@
       "Walmart Labs",
       "Zoho"
     ],
-    "description": "Read k on the first line and integers on the second line. Print the kth largest value.",
+    "description": "Find the element that would appear in position k if the array were sorted from largest to smallest. Duplicate values occupy separate positions, so this is the kth element of the full sorted multiset, not the kth distinct value.\n\nInput format: k on the first line, followed by the array integers on the next line. The array length is inferred from the number of values.\nOutput format: the kth-largest integer.\n\nConstraints: 1 ? k ? n ? 100,000; ?10? ? value[i] ? 10?.",
     "starter_code": {
       "python": "k = int(input())\nnums = list(map(int, input().split()))\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -6528,6 +6575,23 @@
         "window": "all_time",
         "recency_weight": 0.4
       }
+    ],
+    "constraints": [
+      "1 ? k ? n ? 100,000",
+      "?10? ? value[i] ? 10?",
+      "Duplicates count as separate array positions"
+    ],
+    "examples": [
+      {
+        "input": "2\n3 2 1 5 6 4",
+        "output": "5",
+        "explanation": "Sorted descending, the array begins 6, 5, so the second-largest value is 5."
+      },
+      {
+        "input": "4\n3 2 3 1 2 4 5 5 6",
+        "output": "3",
+        "explanation": "Duplicates are counted, making 3 the fourth value in descending order."
+      }
     ]
   },
   {
@@ -6601,7 +6665,7 @@
       "X",
       "Yandex"
     ],
-    "description": "Read sorted integer lists separated by semicolons. Print the merged values separated by spaces. A blank line represents no values.",
+    "description": "Merge k individually sorted integer lists into one sorted list. The input is a compact serialization: each semicolon-delimited segment is one list, and integers within a segment are space-separated. Empty segments represent empty lists.\n\nInput format: k list segments separated by semicolons; the input may be blank to represent zero lists.\nOutput format: all values in non-decreasing order, separated by spaces; output a blank line when there are no values.\n\nConstraints: 0 ? k ? 10,000; the total number of values across all lists is at most 100,000; each input list is already sorted.",
     "starter_code": {
       "python": "groups = input().strip().split(';')\n# print merged values\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -7294,6 +7358,25 @@
         "window": "all_time",
         "recency_weight": 0.4
       }
+    ],
+    "constraints": [
+      "0 ? k ? 10,000",
+      "At most 100,000 values total",
+      "Each list is sorted in non-decreasing order",
+      "Values fit in a signed 32-bit integer",
+      "Empty lists are allowed"
+    ],
+    "examples": [
+      {
+        "input": "1 4 5;1 3 4;2 6",
+        "output": "1 1 2 3 4 4 5 6",
+        "explanation": "The values from all three sorted lists are merged into one sorted sequence."
+      },
+      {
+        "input": "-3 0;;-2 4",
+        "output": "-3 -2 0 4",
+        "explanation": "The middle segment is an empty list and contributes no values."
+      }
     ]
   },
   {
@@ -7322,7 +7405,7 @@
       "TCS",
       "Infosys"
     ],
-    "description": "Explain process/thread isolation, context switching, and how FCFS, round-robin, and priority scheduling trade fairness for throughput.",
+    "description": "A service runs three CPU-bound jobs on a single core. Job A arrives at time 0 and needs 5 ms, job B arrives at time 1 and needs 3 ms, and job C arrives at time 2 and needs 1 ms. Design a scheduling policy for an interactive service and explain how your choice changes response time, waiting time, throughput, fairness, and starvation risk.\n\nCompare FCFS, round-robin with a 2 ms quantum, and preemptive priority scheduling. State any assumptions about priority and context-switch cost. Then explain how process isolation differs from thread sharing, what a context switch saves/restores, and why excessive switching can reduce useful CPU time.\n\nDeliverable: a concise schedule trace for the three jobs, a comparison of the policies, and a recommendation for the stated workload. Distinguish latency goals from throughput goals; do not assume one policy is best for every workload.",
     "starter_code": {
       "python": "Write a structured answer here.",
       "java": "Write a structured answer here."
@@ -7342,7 +7425,20 @@
           "channel": "Gate Smashers"
         }
       ]
-    }
+    },
+    "constraints": [
+      "Assume one CPU core and zero context-switch cost for the schedule trace, then discuss nonzero cost qualitatively",
+      "FCFS is non-preemptive; round-robin uses a 2 ms quantum",
+      "For priority scheduling, state which job has the highest priority and whether the policy preempts",
+      "Address fairness and starvation, not only average waiting time"
+    ],
+    "evaluation_rubric": [
+      "Correct schedule traces under stated assumptions",
+      "Distinguishes response time, waiting time, turnaround time, and throughput",
+      "Explains process address-space isolation versus shared thread memory",
+      "Describes saved execution state during context switches",
+      "Identifies round-robin fairness and priority starvation risks"
+    ]
   },
   {
     "id": "lc-number-islands",
@@ -7452,7 +7548,7 @@
       "Zoho",
       "Zomato"
     ],
-    "description": "Read rows of 0/1 cells separated by semicolons and print the number of four-directionally connected islands.",
+    "description": "Given a rectangular grid of 0s and 1s, count the islands. A 1 is land and a 0 is water. Land cells belong to the same island only when connected horizontally or vertically; diagonal contact alone does not connect cells.\n\nInput format: rows of equal-length binary strings separated by semicolons. A row such as 101 contains three cells.\nOutput format: one integer, the number of four-directionally connected land components.\n\nConstraints: 1 ? rows, columns ? 300; every row has the same number of cells.",
     "starter_code": {
       "python": "grid = [list(row) for row in input().strip().split(';')]\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -8649,6 +8745,29 @@
         "window": "all_time",
         "recency_weight": 0.4
       }
+    ],
+    "constraints": [
+      "1 ? rows, columns ? 300",
+      "Each cell is 0 or 1",
+      "Only horizontal and vertical neighbors connect",
+      "Input grid is rectangular"
+    ],
+    "examples": [
+      {
+        "input": "11110;11010;11000;00000",
+        "output": "1",
+        "explanation": "All land cells are connected through horizontal or vertical neighbors."
+      },
+      {
+        "input": "110;010;011",
+        "output": "1",
+        "explanation": "The land cells form one component through four-directional paths."
+      },
+      {
+        "input": "101;010;101",
+        "output": "5",
+        "explanation": "Diagonal neighbors do not connect, so the five land cells are separate islands."
+      }
     ]
   },
   {
@@ -8678,7 +8797,7 @@
       "Microsoft",
       "Infosys"
     ],
-    "description": "Explain how B-tree indexes affect lookup and write cost, when composite indexes apply, and how to read a query plan.",
+    "description": "A table Orders contains 20 million rows with columns (customer_id, created_at, status, total). The main read query filters by customer_id and a created_at range, sorts by created_at descending, and returns the newest 50 rows. Writes insert new orders continuously, and a second query filters only by status.\n\nRecommend indexes for these workloads. Explain the leading-column rule for a composite B-tree index, whether the proposed index can satisfy the sort, and how selectivity affects the status-only query. Describe the read/write, storage, and cache costs of adding indexes.\n\nDeliverable: list the index definitions you would try, explain the order of their columns, show what you would inspect in EXPLAIN/EXPLAIN ANALYZE, and identify evidence that would make you keep or remove each index. State why an index scan is not automatically better than a sequential scan.",
     "starter_code": {
       "python": "Write a structured answer here.",
       "java": "Write a structured answer here."
@@ -8698,7 +8817,19 @@
           "channel": "ByteByteGo"
         }
       ]
-    }
+    },
+    "constraints": [
+      "Assume a conventional relational database with B-tree indexes unless stated otherwise",
+      "The customer/time query is frequent and selective; status has only a few distinct values",
+      "Avoid recommending indexes without tying each one to a measured query workload"
+    ],
+    "evaluation_rubric": [
+      "Proposes a customer_id then created_at composite index and explains column order",
+      "Explains ordering and range behavior for B-tree indexes",
+      "Recognizes low-selectivity status filters may not benefit from a standalone index",
+      "Covers write amplification, storage, cache, and maintenance costs",
+      "Uses query plans and representative measurements to validate decisions"
+    ]
   },
   {
     "id": "lc-edit-distance",
@@ -8746,7 +8877,7 @@
       "Walmart Labs",
       "Zoho"
     ],
-    "description": "Read two strings separated by | and print their Levenshtein edit distance.",
+    "description": "Given two strings, compute their Levenshtein edit distance: the minimum number of single-character insertions, deletions, and substitutions needed to transform the first string into the second. Each operation has cost 1; matching characters have cost 0.\n\nInput format: two strings separated by one | character. Either string may be empty; the delimiter is not part of either string.\nOutput format: one non-negative integer, the minimum edit count.\n\nConstraints: each string contains at most 1,000 lowercase ASCII letters; total length is at most 2,000.",
     "starter_code": {
       "python": "a, b = input().rstrip('\\n').split('|', 1)\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -9091,6 +9222,24 @@
         "window": "all_time",
         "recency_weight": 0.4
       }
+    ],
+    "constraints": [
+      "Each string length is at most 1,000",
+      "Only lowercase ASCII letters are used",
+      "Insertion, deletion, and substitution each cost 1",
+      "An empty string is represented by an empty side of the | delimiter"
+    ],
+    "examples": [
+      {
+        "input": "horse|ros",
+        "output": "3",
+        "explanation": "One optimal sequence uses three edits to transform horse into ros."
+      },
+      {
+        "input": "intention|execution",
+        "output": "5",
+        "explanation": "The minimum sequence requires five insertions, deletions, or substitutions."
+      }
     ]
   },
   {
@@ -9120,7 +9269,7 @@
       "Microsoft",
       "Uber"
     ],
-    "description": "Design a resilient network service and explain TCP behavior, load balancing, retries, timeouts, and idempotency.",
+    "description": "Design a resilient API for creating payments. The API runs in three availability zones behind a load balancer, calls a payment provider, and stores order state in a relational database. Provider responses can be slow or lost after the provider has already accepted a charge. The target is 99.9% monthly availability, and duplicate charges are unacceptable.\n\nDescribe the request path, health checks, timeout budgets, retry policy, and how idempotency keys are created, stored, and replayed. Explain what the load balancer can and cannot detect, how TCP connection failures differ from application errors, and how you would handle a dependency outage without retry storms. Include observability signals and a safe recovery strategy for requests with an unknown provider outcome.\n\nDeliverable: a component-level design, failure-mode table, and explanation of trade-offs among availability, latency, and consistency. Make clear which operations are safe to retry and why.",
     "starter_code": {
       "python": "Write a structured answer here.",
       "java": "Write a structured answer here."
@@ -9140,7 +9289,21 @@
           "channel": "ByteByteGo"
         }
       ]
-    }
+    },
+    "constraints": [
+      "Three independent availability zones",
+      "Monthly availability objective is 99.9%",
+      "A payment must not be charged twice when clients retry",
+      "Provider calls may time out after the provider has committed the operation",
+      "Discuss bounded retries, exponential backoff with jitter, and a circuit breaker or equivalent load-shedding behavior"
+    ],
+    "evaluation_rubric": [
+      "Uses durable idempotency keys tied to the logical payment request",
+      "Separates connect, request, and overall deadline budgets",
+      "Retries only safe or idempotent operations with bounded backoff and jitter",
+      "Explains unknown outcomes and reconciliation with provider state",
+      "Covers zone failures, health checks, observability, and retry-storm prevention"
+    ]
   },
   {
     "id": "lc-best-stock",
@@ -10409,7 +10572,7 @@
         "recency_weight": 0.4
       }
     ],
-    "description": "Read daily prices and print the best profit from one buy followed by one sell.",
+    "description": "Given a sequence of daily stock prices, choose one day to buy and a later day to sell. Return the largest non-negative profit possible. If no later sale produces a profit, return 0. You may complete at most one buy/sell transaction.\n\nInput format: n space-separated daily prices; the number of days is inferred from the values.\nOutput format: one integer, the maximum profit.\n\nConstraints: 1 ? n ? 100,000; 0 ? price[i] ? 10?; the buy day must be strictly earlier than the sell day.",
     "starter_code": {
       "python": "prices = list(map(int, input().split()))\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -10434,7 +10597,25 @@
           "channel": "NeetCode"
         }
       ]
-    }
+    },
+    "constraints": [
+      "1 ? n ? 100,000",
+      "0 ? price[i] ? 10?",
+      "At most one transaction",
+      "Buy day must precede sell day; returning 0 is allowed"
+    ],
+    "examples": [
+      {
+        "input": "7 1 5 3 6 4",
+        "output": "5",
+        "explanation": "Buy at price 1 and sell later at price 6 for a profit of 5."
+      },
+      {
+        "input": "7 6 4 3 1",
+        "output": "0",
+        "explanation": "Prices only fall, so no profitable transaction exists."
+      }
+    ]
   },
   {
     "id": "lc-group-anagrams",
@@ -11688,7 +11869,7 @@
         "recency_weight": 0.4
       }
     ],
-    "description": "Read words separated by spaces. Sort each group and its words, then print groups joined by | and words joined by commas.",
+    "description": "Group words that contain the same letters with the same multiplicities. Capitalization is significant. Sort the words inside each group lexicographically, then sort groups by their first word. This fixed ordering makes the output deterministic.\n\nInput format: zero or more lowercase ASCII words separated by whitespace.\nOutput format: words within a group are comma-separated; groups are separated by |. Return an empty line for an empty input.\n\nConstraints: 0 ? number of words ? 10,000; each word has length 1?100; words use lowercase a?z.",
     "starter_code": {
       "python": "words = input().split()\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -11713,7 +11894,25 @@
           "channel": "NeetCode"
         }
       ]
-    }
+    },
+    "constraints": [
+      "0 ? number of words ? 10,000",
+      "Each word has 1?100 lowercase ASCII letters",
+      "Sort words in every group lexicographically",
+      "Sort groups lexicographically by their first word"
+    ],
+    "examples": [
+      {
+        "input": "eat tea tan ate nat bat",
+        "output": "ate,eat,tea|bat|nat,tan",
+        "explanation": "The words are grouped by letter counts, with a deterministic order for both words and groups."
+      },
+      {
+        "input": "abc bca xyz",
+        "output": "abc,bca|xyz",
+        "explanation": "abc and bca share the same letters; xyz forms its own group."
+      }
+    ]
   },
   {
     "id": "lc-median-sorted",
@@ -11782,7 +11981,7 @@
       "Zeta",
       "Zoho"
     ],
-    "description": "Read two sorted arrays separated by ; and print their median as a number.",
+    "description": "Given two individually sorted integer arrays, return the median of all values when the arrays are combined. The arrays may have different lengths, and either one may be empty, but they cannot both be empty. For an even total count, the median is the arithmetic mean of the two middle values.\n\nInput format: the first sorted array, then |, then the second sorted array. Integers inside each array are space-separated; an empty side is allowed.\nOutput format: the median as an integer when whole, otherwise as a decimal ending in .5.\n\nConstraints: 0 ? m, n ? 100,000; 1 ? m+n ? 200,000; ?10? ? values ? 10?; each input array is sorted non-decreasingly.",
     "starter_code": {
       "python": "left, right = input().split(';')\n",
       "java": "import java.util.*; public class Main { public static void main(String[] args) {} }"
@@ -12468,6 +12667,25 @@
         "frequency": 61.2,
         "window": "all_time",
         "recency_weight": 0.4
+      }
+    ],
+    "constraints": [
+      "0 ? m, n ? 100,000",
+      "1 ? m+n ? 200,000",
+      "?10? ? values ? 10?",
+      "Each array is sorted non-decreasingly",
+      "At least one array is non-empty"
+    ],
+    "examples": [
+      {
+        "input": "1 3;2",
+        "output": "2",
+        "explanation": "The combined sorted values are 1, 2, 3."
+      },
+      {
+        "input": "1 2;3 4",
+        "output": "2.5",
+        "explanation": "The two middle values are 2 and 3, whose mean is 2.5."
       }
     ]
   }
