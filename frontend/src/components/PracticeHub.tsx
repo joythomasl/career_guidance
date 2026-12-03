@@ -11,6 +11,7 @@ import {
   Sparkles,
   Target,
 } from "lucide-react";
+import RichQuestionText from "./RichQuestionText";
 import {
   Company,
   Difficulty,
@@ -39,10 +40,25 @@ export default function PracticeHub() {
   const company = params.get("company") || "Amazon";
 
   useEffect(() => {
-    getQuestions().then(setQuestions);
-    getCompanies().then((values) =>
-      setCompanies(values.filter((item) => item.problem_count > 0)),
-    );
+    let active = true;
+    const refresh = async () => {
+      try {
+        const [questionPool, companyPool] = await Promise.all([getQuestions(), getCompanies()]);
+        if (!active) return;
+        setQuestions(questionPool);
+        setCompanies(companyPool.filter((item) => item.problem_count > 0));
+      } catch {
+        if (!active) return;
+      }
+    };
+    void refresh();
+    const interval = window.setInterval(() => void refresh(), 30_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
   const topics = useMemo(
     () => [
@@ -170,7 +186,7 @@ export default function PracticeHub() {
               {featured.difficulty}
             </span>
             <h2>{featured.title}</h2>
-            <p>{featured.description}</p>
+            <RichQuestionText className="practice-question-copy" text={featured.description} />
             <div className="chip-row">
               {featured.topics.slice(0, 5).map((value) => (
                 <span className="chip" key={value}>
@@ -271,7 +287,7 @@ export default function PracticeHub() {
                     <span className="source-label">{question.source}</span>
                   </div>
                   <h3>{question.title}</h3>
-                  <p>{question.description}</p>
+                  <RichQuestionText className="practice-question-copy" text={question.description} />
                   <div className="chip-row">
                     {question.topics.slice(0, 4).map((value) => (
                       <span className="chip" key={value}>

@@ -13,6 +13,8 @@ import {
   post,
   Question,
 } from "../placementApi";
+import { API_BASE as ACCOUNT_API_BASE } from "../apiBase";
+import RichQuestionText from "./RichQuestionText";
 import VideoSidePanel from "./VideoSidePanel";
 import "./PlacementPortal.css";
 
@@ -64,13 +66,41 @@ export default function CodingWorkspace() {
     setBusy(true);
     setOutput(undefined);
     try {
-      const result = await post<Execution>(`/api/code/${mode}`, {
+      let result: Execution;
+      if (question.is_database_question && question.database_question_id) {
+        const isConceptualQuestion = question.type === "Conceptual";
+        const endpoint = isConceptualQuestion
+          ? `/api/questions/${encodeURIComponent(question.database_question_id)}/self-check`
+          : mode === "run"
+            ? `/api/questions/${encodeURIComponent(question.database_question_id)}/run`
+            : "/submissions";
+        const payload = isConceptualQuestion
+          ? { answer: code }
+          : mode === "run"
+            ? { language, code }
+            : { questionId: question.database_question_id, language, code };
+        const response = await fetch(`${ACCOUNT_API_BASE}${endpoint}`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Question could not be evaluated");
+        result = mode === "run" ? data.data : data.result;
+        if (isConceptualQuestion) result = data.data;
+      } else {
+        result = await post<Execution>(`/api/code/${mode}`, {
           question_id: question.id,
           language,
           source_code: code,
         });
+      }
       if (mode === "submit" && result.all_passed) {
         markQuestionSolvedLocally(question.id);
+        if (question.database_question_id && question.database_question_id !== question.id) {
+          markQuestionSolvedLocally(question.database_question_id);
+        }
         setQuestion((current) =>
           current ? { ...current, solved: true } : current,
         );
@@ -129,7 +159,7 @@ export default function CodingWorkspace() {
               </button>
             )}
           </div>
-          <p className="problem-copy">{question.description}</p>
+          <RichQuestionText className="problem-copy question-rich-text" text={question.description} />
           {question.test_cases?.[0] && (
             <div className="example-box">
               <span>Example input</span>
@@ -249,6 +279,8 @@ export default function CodingWorkspace() {
         <VideoSidePanel
           topic={question.related_videos?.topic_video}
           problem={question.related_videos?.problem_videos?.[0]}
+          topicSearch={`${question.topics[0] || question.category} data structures tutorial`}
+          problemSearch={`${question.title} solution walkthrough`}
         />
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "../apiBase";
+import RichQuestionText from "../components/RichQuestionText";
 import "./ReviewInterviewQuestions.css";
 
 type Staged = {
@@ -149,7 +150,7 @@ export default function ReviewInterviewQuestions() {
             <h2>{item.title || "Untitled submission"}</h2>
             <p className="review-company">Company: <strong>{item.sourceMetadata?.company || "Not provided"}</strong></p>
             <p className="review-taxonomy">{item.category || "General"} · {item.subtopic || "General"}</p>
-            <p className="review-description">{item.description || item.rawText}</p>
+            <RichQuestionText className="review-description" text={item.description || item.rawText} />
             <div className="review-tags">{(item.sourceMetadata?.tags || item.inputTags || []).map((tag) => <span key={tag}>{tag}</span>)}</div>
             {!!images[item.id]?.length && <div className="review-images">{images[item.id].map((url) => <a key={url} href={url} target="_blank" rel="noreferrer"><img src={url} alt="Student interview screenshot" /></a>)}</div>}
             <details><summary>Original student notes</summary><p>{item.rawText}</p></details>

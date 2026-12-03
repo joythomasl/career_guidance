@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { ArrowLeft, AlertCircle, FileCode } from "lucide-react";
 import { API_BASE } from "../apiBase";
+import RichQuestionText from "../components/RichQuestionText";
 import "./ProblemDetails.css";
 
 interface TestCase {
@@ -18,6 +19,7 @@ interface Question {
   subtopic?: string;
   difficulty?: string;
   testCases?: TestCase[];
+  sampleCases?: TestCase[];
 }
 
 export default function ProblemDetails() {
@@ -101,20 +103,18 @@ export default function ProblemDetails() {
 
         <hr className="divider my-6" />
 
-        <div className="problem-description prose prose-invert">
-          <p>{question.description}</p>
-        </div>
+        <RichQuestionText className="problem-description prose prose-invert" text={question.description} />
 
-        {question.testCases &&
-          Array.isArray(question.testCases) &&
-          question.testCases.length > 0 && (
+        {question.sampleCases &&
+          Array.isArray(question.sampleCases) &&
+          question.sampleCases.length > 0 && (
             <div className="problem-testcases-section mt-8">
               <h2 className="testcases-title flex-center">
                 <FileCode size={20} />
-                <span>Test Cases ({question.testCases.length})</span>
+                <span>Example</span>
               </h2>
               <div className="testcases-grid">
-                {question.testCases.map((tc, index) => (
+                {question.sampleCases.map((tc, index) => (
                   <div
                     key={index}
                     className="example-box glass-panel p-4 rounded-md mb-3"

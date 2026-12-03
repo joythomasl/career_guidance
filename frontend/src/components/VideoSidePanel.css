@@ -1,0 +1,18 @@
+.video-search-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #8bb4ff;
+  font-size: 0.76rem;
+  text-decoration: none;
+}
+
+.video-search-link:hover {
+  color: #c2d7ff;
+  text-decoration: underline;
+}
+
+.video-empty-state p {
+  margin: 0 0 4px;
+}
