@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# career_guidance frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+[Project overview](../README.md) · [Placement API](../backend/README.md)
 
-Currently, two official plugins are available:
+The React interface connects career discovery, roadmap selection and interview practice. TypeScript defines the data contracts, Zustand manages client state and Vite serves the app.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Development
 
-## React Compiler
+Run these commands inside the frontend directory with Node.js 22.12+.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+~~~sh
+npm ci
+npm run dev:vite
+~~~
 
-## Expanding the Oxlint configuration
+Open [the local interface](http://127.0.0.1:5173). Start the placement API using the [root instructions](../README.md#run-locally) for the full roadmap flow. Bundled JSON provides fallback content when the API is unavailable.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Alternatively, npm run dev attempts to launch both servers. Use it when the Python interpreter selected by [the launcher](scripts/dev.mjs) has the backend dependencies installed. On Windows the launcher tries py first.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+## Connecting a deployed API
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Set the following value in frontend/.env.local and restart Vite. Replace the example origin with your API origin before building.
+
+~~~dotenv
+VITE_PLACEMENT_API=https://api.example.org
+~~~
+
+The development default is http://127.0.0.1:8000. Production defaults to same-origin requests. Keep secrets out of Vite variables and public assets.
+
+## Where to edit
+
+- [App.tsx](src/App.tsx) contains the main application flow.
+- [placementApi.ts](src/placementApi.ts) defines API access and response types.
+- [Pages](src/pages/) and [components](src/components/) contain screens and reusable controls.
+- [Public data](public/) contains quiz scenarios, role definitions, company profiles and questions.
+
+## Checks
+
+~~~sh
+npm run typecheck
+npm test
+npm run build
+npm run preview
+~~~
+
+Preview serves the built interface. Check the API origin if development works but preview cannot load live data.
