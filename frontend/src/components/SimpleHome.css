@@ -1,0 +1,50 @@
+.simple-home { min-height: calc(100vh - 70px); padding: 42px 24px 72px; background: #f4f6fa; }
+.simple-home__content { width: min(100%, 980px); margin: 0 auto; }
+.simple-home__hero { padding: 34px 0 32px; }
+.simple-home__eyebrow { color: #2864d7; font-size: .72rem; font-weight: 750; letter-spacing: .08em; }
+.simple-home__hero h1 { max-width: 700px; margin: 8px 0 10px; color: #1b2638; font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.1; letter-spacing: -.035em; }
+.simple-home__intro { max-width: 620px; color: #536176; font-size: 1.05rem; }
+.simple-home__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.simple-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 14px; border: 1px solid #d4dce8; border-radius: 7px; background: #fff; color: #1b2638; font-size: .88rem; font-weight: 650; }
+.simple-button:hover { border-color: #aebbd0; background: #f8faff; color: #1b2638; }
+.simple-button--primary { border-color: #2864d7; background: #2864d7; color: #fff; }
+.simple-button--primary:hover { border-color: #1f51b5; background: #1f51b5; color: #fff; }
+.simple-button--secondary { background: #fff; }
+.simple-section { padding: 27px 0; border-top: 1px solid #d9e0ea; }
+.simple-section__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.simple-section__heading h2, .simple-practice-card h2 { margin-top: 3px; color: #1b2638; font-size: 1.35rem; }
+.simple-section__heading>span, .simple-section__heading>svg { color: #718096; }
+.simple-role-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.simple-role-card { display: flex; min-height: 170px; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border: 1px solid #d9e0ea; border-radius: 8px; background: #fff; color: #1b2638; text-align: left; }
+.simple-role-card:hover { border-color: #9fb8e4; background: #fafdff; }
+.simple-role-card__icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 7px; background: #eaf1fd; color: #2864d7; }
+.simple-role-card strong { font-size: .98rem; }
+.simple-role-card>span:nth-of-type(2) { color: #536176; font-size: .83rem; line-height: 1.45; }
+.simple-role-card__link { display: inline-flex; align-items: center; gap: 5px; margin-top: auto; color: #2864d7; font-size: .82rem; font-weight: 650; }
+.simple-empty { padding: 14px 0; color: #718096; font-size: .9rem; }
+.simple-search { display: flex; align-items: center; gap: 9px; max-width: 440px; padding: 0 11px; border: 1px solid #d9e0ea; border-radius: 7px; background: #fff; color: #718096; }
+.simple-search:focus-within { border-color: #2864d7; outline: 2px solid #dce8fc; }
+.simple-search input { width: 100%; min-width: 0; height: 42px; border: 0; outline: 0; background: transparent; color: #1b2638; }
+.simple-company-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.simple-company-list button { padding: 7px 11px; border: 1px solid #d9e0ea; border-radius: 6px; background: #fff; color: #39485e; font-size: .82rem; }
+.simple-company-list button:hover, .simple-company-list button.is-selected { border-color: #2864d7; background: #eaf1fd; color: #1f51b5; }
+.simple-company-summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 18px; padding: 16px; border: 1px solid #d9e0ea; border-radius: 8px; background: #fff; }
+.simple-company-summary>div:first-child { display: flex; flex-direction: column; gap: 3px; }
+.simple-company-summary strong { color: #1b2638; font-size: 1rem; }
+.simple-company-summary span { color: #718096; font-size: .82rem; }
+.simple-company-summary .simple-home__actions { margin-top: 0; }
+.simple-practice-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 8px; padding: 20px; border: 1px solid #d9e0ea; border-radius: 8px; background: #eaf1fd; }
+.simple-practice-card p:not(.simple-home__eyebrow) { margin-top: 4px; color: #536176; font-size: .9rem; }
+
+@media (max-width: 760px) {
+  .simple-home { padding: 20px 17px 48px; }
+  .simple-home__hero { padding: 22px 0 25px; }
+  .simple-role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .simple-home__intro { font-size: .94rem; }
+  .simple-role-grid { grid-template-columns: 1fr; }
+  .simple-company-summary, .simple-practice-card { align-items: flex-start; flex-direction: column; }
+  .simple-company-summary .simple-home__actions { width: 100%; }
+  .simple-company-summary .simple-button { flex: 1; }
+}
