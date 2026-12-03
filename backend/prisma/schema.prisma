@@ -10,6 +10,58 @@ datasource db {
   extensions = [vector]
 }
 
+enum JobTargetStatus {
+  ANALYZING
+  AWAITING_CONFIRMATION
+  READY
+  FAILED
+}
+
+enum JobRequirementKind {
+  REQUIRED
+  PREFERRED
+  RESPONSIBILITY
+  INFERRED
+}
+
+enum RequirementMappingStatus {
+  AUTO_MAPPED
+  NEEDS_REVIEW
+  USER_CONFIRMED
+  UNMAPPED_CONFIRMED
+  DISMISSED
+}
+
+enum JobAnalysisState {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum SkillRelationType {
+  PREREQUISITE
+  BROADER
+  RELATED
+}
+
+enum InterviewEvidenceStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum PrepItemKind {
+  QUESTION
+  CONTENT_GAP
+  SKILL_PRACTICE
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
 model StagedQuestion {
   id              String   @id @default(uuid())
   rawText         String
@@ -43,6 +95,7 @@ model StagedQuestion {
   updatedAt       DateTime @updatedAt
 
   jobs            PipelineJob[]
+  interviewEvidence InterviewEvidence?
 
   @@index([status])
   @@index([category])
@@ -67,6 +120,7 @@ model PipelineJob {
 
 model User {
   id          String       @id @default(uuid())
+  role        UserRole     @default(STUDENT)
   githubId    String?      @unique  // Made optional for native auth
   email       String?      @unique  // Added for native auth
   password    String?      // Added for native auth
@@ -85,6 +139,9 @@ model User {
 
   submissions Submission[] // Relation to track solved problems
   accountSessions AccountSession[]
+  jobTargets  JobTarget[]
+  prepPlans   PrepPlan[]
+  interviewEvidence InterviewEvidence[]
 
   @@index([email])
 }
@@ -120,6 +177,9 @@ model Question {
   metadata    Json?        // For expected_keywords, scoring_rubric, detailed_answer
   companies   String[]     @default([]) // Companies that asked this question
   submissions Submission[] // Relation to track who solved it
+  skills       QuestionSkill[]
+  interviewEvidence InterviewEvidence[]
+  planItems    PrepPlanItem[]
 
   @@index([difficulty])
   @@index([category])
@@ -143,4 +203,248 @@ model Submission {
   @@index([userId])
   @@index([questionId])
   @@index([userId, questionId])
+}
+
+model SkillSource {
+  id          String   @id @default(uuid())
+  sourceKey   String   @unique
+  name        String
+  version     String?
+  sourceUrl   String?
+  attribution String?
+  license     String?
+  importedAt  DateTime @default(now())
+  aliases     SkillAlias[]
+}
+
+model Skill {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  name        String
+  description String?
+  category    String   @default("General")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  aliases     SkillAlias[]
+  roleSkills  RoleSkill[]
+  requirements JobRequirement[]
+  relationsFrom SkillRelation[] @relation("SkillRelationFrom")
+  relationsTo   SkillRelation[] @relation("SkillRelationTo")
+  questionLinks QuestionSkill[]
+  planItems     PrepPlanItem[]
+
+  @@index([category, active])
+}
+
+model SkillAlias {
+  id          String   @id @default(uuid())
+  alias       String
+  normalized  String
+  language    String   @default("en")
+  skillId     String
+  sourceId    String?
+  sourceUri   String?
+  skill       Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  source      SkillSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([normalized, language])
+  @@index([skillId])
+}
+
+model SkillRelation {
+  id          String           @id @default(uuid())
+  fromSkillId String
+  toSkillId   String
+  kind        SkillRelationType
+  reviewed    Boolean          @default(false)
+  fromSkill   Skill            @relation("SkillRelationFrom", fields: [fromSkillId], references: [id], onDelete: Cascade)
+  toSkill     Skill            @relation("SkillRelationTo", fields: [toSkillId], references: [id], onDelete: Cascade)
+
+  @@unique([fromSkillId, toSkillId, kind])
+  @@index([toSkillId, kind])
+}
+
+model RoleProfile {
+  id          String   @id
+  title       String
+  summary     String
+  version     Int      @default(1)
+  reviewed    Boolean  @default(false)
+  skills      RoleSkill[]
+  jobTargets  JobTarget[]
+}
+
+model RoleSkill {
+  id                 String   @id @default(uuid())
+  roleProfileId      String
+  skillId            String
+  phase               Int      @default(1)
+  importance          Int      @default(50)
+  targetLevel         String?
+  roleProfile         RoleProfile @relation(fields: [roleProfileId], references: [id], onDelete: Cascade)
+  skill               Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([roleProfileId, skillId])
+  @@index([roleProfileId, phase, importance])
+}
+
+model JobTarget {
+  id                String   @id @default(uuid())
+  ownerId           String
+  company           String
+  sourceUrl         String?
+  sourceProvider    String   @default("PASTED")
+  externalPostingId String?
+  originalTitle     String
+  normalizedTitle   String?
+  roleProfileId     String?
+  level             String?
+  location          String?
+  descriptionText   String   @db.Text
+  descriptionHash   String
+  postedAt          DateTime?
+  validThrough      DateTime?
+  status            JobTargetStatus @default(ANALYZING)
+  extractionModel   String?
+  extractionVersion String?
+  failureCode       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  analyzedAt        DateTime?
+  owner             User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  roleProfile       RoleProfile? @relation(fields: [roleProfileId], references: [id], onDelete: SetNull)
+  requirements      JobRequirement[]
+  analysisJobs      JobAnalysisJob[]
+  plans             PrepPlan[]
+
+  @@index([ownerId, createdAt])
+  @@index([status, updatedAt])
+  @@index([company, normalizedTitle])
+  @@index([descriptionHash])
+}
+
+model JobRequirement {
+  id                    String   @id @default(uuid())
+  jobTargetId           String
+  skillId               String?
+  phrase                String
+  proposedSkillName     String
+  evidenceQuote         String?
+  evidenceVerified      Boolean  @default(false)
+  kind                  JobRequirementKind
+  mappingStatus         RequirementMappingStatus @default(NEEDS_REVIEW)
+  sourceConfidence      Float    @default(0.5)
+  priority              Int      @default(50)
+  roleTargetLevel       String?
+  createdAt             DateTime @default(now())
+  jobTarget             JobTarget @relation(fields: [jobTargetId], references: [id], onDelete: Cascade)
+  skill                 Skill?    @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  planItems             PrepPlanItem[]
+
+  @@index([jobTargetId, kind, mappingStatus])
+  @@index([skillId])
+}
+
+model JobAnalysisJob {
+  id          String   @id @default(uuid())
+  jobTargetId String
+  state       JobAnalysisState @default(QUEUED)
+  attempts    Int      @default(0)
+  availableAt DateTime @default(now())
+  leaseUntil  DateTime?
+  leaseToken  String?
+  lastError   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  jobTarget   JobTarget @relation(fields: [jobTargetId], references: [id], onDelete: Cascade)
+
+  @@index([state, availableAt])
+  @@index([state, leaseUntil])
+}
+
+model PrepPlan {
+  id                    String   @id @default(uuid())
+  ownerId               String
+  jobTargetId           String
+  roleProfileVersion    Int?
+  catalogVersion        String   @default("local-v1")
+  extractionVersion     String?
+  generatedAt           DateTime @default(now())
+  owner                 User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  jobTarget             JobTarget @relation(fields: [jobTargetId], references: [id], onDelete: Cascade)
+  items                 PrepPlanItem[]
+
+  @@index([ownerId, generatedAt])
+  @@index([jobTargetId, generatedAt])
+}
+
+model PrepPlanItem {
+  id               String   @id @default(uuid())
+  planId           String
+  skillId          String?
+  requirementId    String?
+  questionId       String?
+  kind             PrepItemKind
+  title            String
+  explanation      String
+  phase            Int      @default(1)
+  orderIndex       Int
+  sourceType       String
+  sourceDetails    Json
+  plan             PrepPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  skill            Skill?   @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  requirement      JobRequirement? @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  question         Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@unique([planId, orderIndex])
+  @@index([planId, phase, orderIndex])
+  @@index([skillId])
+}
+
+model QuestionSkill {
+  id        String   @id @default(uuid())
+  questionId String
+  skillId   String
+  source    String   @default("TAG_MATCH")
+  confidence Float  @default(1)
+  question  Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  skill     Skill     @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, skillId])
+  @@index([skillId, questionId])
+}
+
+model InterviewEvidence {
+  id                       String   @id @default(uuid())
+  company                  String
+  roleTitle                String?
+  roleProfileId            String?
+  seniority                String?
+  round                    String?
+  interviewDate            DateTime?
+  region                   String?
+  reportedDetails          String?
+  tags                     String[] @default([])
+  attachmentPaths          String[] @default([])
+  status                   InterviewEvidenceStatus @default(PENDING_REVIEW)
+  source                   String   @default("STUDENT")
+  sourceUrl                String?
+  submittedById            String?
+  stagedQuestionId         String?  @unique
+  questionId               String?
+  companyTagApplied        Boolean  @default(false)
+  companyTagPreviouslyPresent Boolean @default(false)
+  reviewNote               String?
+  reviewedAt               DateTime?
+  reviewedBy               String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+  submitter                User?    @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  stagedQuestion           StagedQuestion? @relation(fields: [stagedQuestionId], references: [id], onDelete: SetNull)
+  question                 Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([company, roleProfileId, status])
+  @@index([status, createdAt])
+  @@index([questionId, status])
 }

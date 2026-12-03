@@ -1,6 +1,6 @@
 # Career Guidance Database Requirements
 
-This document is for the person provisioning and maintaining the database. It distinguishes the **database the current application requires** from the **additional schema needed for the proposed job-description roadmap**. Do not create future tables until that feature is approved for implementation.
+This document is for the person provisioning and maintaining the database. It describes the existing application schema and the personalized job-preparation schema now implemented in this repository.
 
 ## 1. Required database platform
 
@@ -36,7 +36,7 @@ The source of truth is [`backend/prisma/schema.prisma`](../backend/prisma/schema
 
 | Model | Purpose | Important relationships and indexes |
 | --- | --- | --- |
-| `User` | Student accounts and profile statistics. Email and GitHub ID are optional unique identifiers; username is required. | Unique indexes on email and GitHub ID. Has many `Submission` rows. |
+| `User` | Student and admin accounts with profile statistics. `role` is `STUDENT` by default or `ADMIN` for maintainer accounts. Email and GitHub ID are optional unique identifiers; username is required. | Unique indexes on email and GitHub ID. Has many `Submission` rows. Password hashes must never be returned from admin APIs. |
 | `Question` | Approved coding and theory question bank, including company tags. | `companies` is a PostgreSQL `text[]`; has many `Submission` rows. Indexes on category and difficulty. |
 | `Submission` | A student's result/answer for a question. | Foreign keys to `User` and `Question`; indexes on user ID, question ID, and their pair. |
 | `StagedQuestion` | Incoming or AI-curated question awaiting review, including source and curation metadata. | `externalId` is unique when present; indexes on status and category; optional `embedding` is `vector(384)`. |
@@ -74,16 +74,18 @@ The student interview-submission feature reuses the current models: unmatched qu
    ```
 
 5. Check the application can connect, then load approved question data using the project's import/seed path after it has been checked against the current schema.
-6. Before production use, establish a checked-in Prisma migration history. The current `backend/prisma/migrations` directory has no migration SQL. Create and review an initial migration against a disposable empty database; commit it. Apply production changes with `npx prisma migrate deploy`, not routine production `db push`.
-7. Keep database backups enabled and document how to restore them before loading real student accounts or submissions.
+6. For an existing database with application tables, baseline that schema in Prisma Migrate before deploying the full initial migration. For an empty database, apply the full initial migration directly with `npx prisma migrate deploy`.
+7. Do not run `prisma migrate deploy` against a nonempty, unbaselined database; the initial migration creates all application tables.
+8. From `backend/`, run `npm run seed:prep` after migrations to load the starter role/skill catalog and question mappings. The seed reads `frontend/public/workflows.json`, so run it from a full repository checkout.
+9. Keep database backups enabled and document how to restore them before loading real student accounts or submissions.
 
 Prisma documents that an existing database needs a baseline when adding Prisma Migrate; do not create a migration history by marking an empty migration as applied unless it actually matches the live schema. [Prisma migration deployment and baselining](https://www.prisma.io/docs/orm/v6/prisma-client/deployment/deploy-migrations-from-a-local-environment)
 
-## 5. Additional database schema for personalized job roadmaps
+## 5. Personalized job preparation schema
 
-These tables are **proposed** in [`PERSONALIZED_PREPARATION_ARCHITECTURE.md`](PERSONALIZED_PREPARATION_ARCHITECTURE.md); they are not in the current Prisma schema. Add them only when implementing the job-description-to-roadmap feature.
+The personalized preparation models are present in `backend/prisma/schema.prisma`. The full initial migration is `backend/prisma/migrations/20261203120000_init/migration.sql`; it creates the current application schema, including the user, question, and submission tables, for an empty database.
 
-### Phase A: job-target roadmap MVP
+### Phase A: job-target roadmap MVP (implemented)
 
 | Proposed model | Minimum persisted data |
 | --- | --- |
@@ -99,15 +101,15 @@ These tables are **proposed** in [`PERSONALIZED_PREPARATION_ARCHITECTURE.md`](PE
 | `PrepPlan` | Owner, job target, generated time, plan version, skill-catalog version, source/extraction version. |
 | `PrepPlanItem` | Plan, skill, order/phase, optional linked question/resource, priority reason, evidence references. |
 
-### Phase B: reliable company interview evidence
+### Phase B: company interview evidence (core implemented)
 
-Add `InterviewEvidence` if the evidence cannot be represented cleanly in the existing staged-question metadata. Store question/staged-question reference, company, role, level, round, approximate interview date, region, submitter, review status, and provenance. Do not count pending or rejected reports as approved company evidence.
+`InterviewEvidence` stores matched or staged question references, company, role, seniority, round, approximate interview date, region, submitter, review state, tags, and private attachment paths. Do not count pending or rejected reports as approved company evidence. Interview submissions accept optional role, seniority, round, date, and region metadata.
 
-The current student intake lacks role, level, round, date, and region fields. Add these as optional student inputs before using interview reports to claim role-specific company patterns.
+Screenshot files remain in private Supabase Storage; database rows store object paths, not image bytes.
 
-## 6. Indexes and database constraints for future models
+## 6. Indexes and database constraints
 
-Add constraints/indexes with the future Prisma migration, based on query patterns:
+The current migration includes key foreign keys and query indexes. Future refinements should consider:
 
 - Foreign-key indexes for all owner, job-target, plan, skill, and question references.
 - Unique normalized alias constraints to avoid multiple aliases resolving ambiguously without review.
@@ -124,7 +126,7 @@ Use database foreign keys for ownership and integrity. New workflow state values
 
 - **AI:** Hono backend needs `GROQ_API_KEY` for interview-question formalization and future job requirement extraction. Never store provider keys in PostgreSQL unless a separate encrypted credential-management design is added.
 - **Screenshot storage:** a private Supabase Storage bucket, `SUPABASE_URL`, and a backend-only `SUPABASE_SERVICE_ROLE_KEY`; PostgreSQL metadata stores object paths. Do not put the service-role key in the browser.
-- **Backend secrets:** `JWT_SECRET`, `ADMIN_API_TOKEN`, and executor/scraper tokens are application secrets, not database rows.
+- **Backend secrets:** `JWT_SECRET`, admin bootstrap values, and executor/scraper tokens are application secrets, not database rows. Admin bootstrap values are only used by the explicit `npm run create-admin` command.
 - **Frontend:** never set `DATABASE_URL` or `DIRECT_URL` in Vercel `VITE_*` variables.
 
 ## 8. Readiness checklist for the database operator
@@ -137,7 +139,12 @@ Use database foreign keys for ownership and integrity. New workflow state values
 - [ ] Initial migration history reviewed, checked in, and tested from an empty database before production migration.
 - [ ] Backups and a restore procedure in place.
 - [ ] Production credentials are not committed or exposed to the frontend.
-- [ ] If job-roadmap tables are added, their migrations are clearly separated from the current-schema bootstrap and source attribution/version columns are populated.
+- [ ] Empty database initialized with the full migration, or an existing database baselined before applying it.
+- [ ] Starter role/skill catalog is seeded with source attribution/version columns populated.
+
+## 9. Importing the public question bank
+
+Run `npm run import:question-bank` from `backend/`. The importer reads `frontend/public/questions.json`, upserts by the source question ID (or matching title), and leaves unrelated database questions untouched. It loads curated test suites into `Question.testCases` for programming questions and evaluation rubrics into question metadata for conceptual questions. Public question API responses omit judge cases. Topic aliases are linked to existing skills through `QuestionSkill` when an exact catalog alias exists. The import can be rerun safely after the source statements are edited.
 
 ## References
 
