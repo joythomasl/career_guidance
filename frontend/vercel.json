@@ -13,6 +13,14 @@
   ],
   "rewrites": [
     {
+      "source": "/account/:path*",
+      "destination": "https://career-guidance-17ga.onrender.com/:path*"
+    },
+    {
+      "source": "/placement/:path*",
+      "destination": "https://career-guidance-1-t9c7.onrender.com/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
