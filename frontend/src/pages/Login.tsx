@@ -43,7 +43,7 @@ export default function Login() {
       <div className="auth-card glass-panel animate-fade-in">
         <h2 className="auth-title">Welcome back</h2>
         <p className="auth-subtitle">
-          Sign in to continue your Career Guider roadmap.
+          Sign in to continue your Career Guide roadmap.
         </p>
         {error && (
           <div className="auth-error flex-center" role="alert">

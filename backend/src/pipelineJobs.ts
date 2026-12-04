@@ -96,7 +96,13 @@ async function processNextJob() {
 
 export function startPipelineWorker() {
   void recoverUnqueuedQuestions().catch(() => {});
-  const timer = setInterval(() => void processNextJob(), pollMs);
+  const handleWorkerError = (error: unknown) => {
+    console.error(
+      "Question processing worker tick failed:",
+      error instanceof Error ? error.name : "UnknownError",
+    );
+  };
+  const timer = setInterval(() => void processNextJob().catch(handleWorkerError), pollMs);
   timer.unref?.();
-  void processNextJob();
+  void processNextJob().catch(handleWorkerError);
 }

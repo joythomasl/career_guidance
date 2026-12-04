@@ -253,7 +253,7 @@ export default function CareerQuizModal({
               >
                 O*NET Content Model
               </a>
-              . Career Guider’s questions and software role mapping are original.
+              . Career Guide’s questions and software role mapping are original.
             </small>
           </div>
         ) : !results.length ? (

@@ -42,7 +42,7 @@ describe("Navbar", () => {
     expect(results.violations).toHaveLength(0);
   });
 
-  it("shows the Career Guider navigation and closes the menu on Escape", async () => {
+  it("shows the Career Guide navigation and closes the menu on Escape", async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={["/practice"]}>
@@ -51,7 +51,7 @@ describe("Navbar", () => {
     );
 
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Career Guider" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Career Guide" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Practice" })).toHaveAttribute("aria-current", "page");
     const toggle = screen.getByRole("button", { name: "Open navigation menu" });
     await user.click(toggle);

@@ -61,6 +61,9 @@
 .btn-icon { display: grid; place-items: center; min-width: 34px; min-height: 34px; padding: 6px; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary); }
 .btn-icon:hover { background: var(--bg-tertiary); color: var(--text-main); }
 .nav-member .btn-icon:hover { background: var(--sand-hover); }
+.nav-logout-button { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: center; gap: 9px; border: 1px solid #e6b8b2; border-radius: 8px; background: #fff0ee; color: #a83232; font-size: .9rem; font-weight: 700; }
+.nav-logout-button:hover:not(:disabled) { border-color: #d99a93; background: #fbe2df; color: #8e2525; }
+.nav-logout-button:disabled { cursor: wait; opacity: .7; }
 
 @media (max-width: 860px) {
   .app-container { display: block; }

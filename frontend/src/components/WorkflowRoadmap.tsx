@@ -492,8 +492,37 @@ export default function WorkflowRoadmap() {
             })}
           </div>
           <p className="roadmap-skill-map__attribution">
-            Includes information from the <a href="https://www.onetcenter.org/database.html" target="_blank" rel="noreferrer">O*NET 31.0 Database</a> by USDOL/ETA, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. O*NET® is a trademark of USDOL/ETA. This service uses the <a href="https://esco.ec.europa.eu/en/about-esco/faq" target="_blank" rel="noreferrer">ESCO classification</a> of the European Commission. Career Guider adapted the occupational links for its roles. These mappings are not endorsed by the source organizations.
+            Includes information from the <a href="https://www.onetcenter.org/database.html" target="_blank" rel="noreferrer">O*NET 31.0 Database</a> by USDOL/ETA, used under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. O*NET® is a trademark of USDOL/ETA. This service uses the <a href="https://esco.ec.europa.eu/en/about-esco/faq" target="_blank" rel="noreferrer">ESCO classification</a> of the European Commission. Career Guide adapted the occupational links for its roles. These mappings are not endorsed by the source organizations.
           </p>
+        </section>
+      )}
+      {workflow.mode === "role" && workflow.skill_map && workflow.skill_map.length > 0 && (
+        <section className="roadmap-project-lab" aria-label="Role project ideas">
+          <span className="eyebrow">BUILD AND APPLY</span>
+          <h2>Project ideas for this role</h2>
+          <p>Use these as portfolio practice. Each idea is tied to concepts in this role’s mapped preparation skills. Projects can help you demonstrate your work, but do not guarantee hiring outcomes.</p>
+          <div className="roadmap-project-grid">
+            {workflow.skill_map.reduce<Array<{ phase: number; title: string; brief: string; concepts: string[] }>>((ideas, skill) => {
+              const name = skill.name.toLowerCase();
+              const idea = name.includes("react") || name.includes("frontend") || name.includes("user interface")
+                ? { title: "Accessible job tracker", brief: "Build a responsive interface for tracking applications, interview stages, and reminders.", concepts: ["React", "Accessibility", "UI state", "Form validation"] }
+                : name.includes("database") || name.includes("sql") || name.includes("postgres")
+                  ? { title: "Interview question catalog", brief: "Create a searchable question service with topic filters, company tags, and duplicate detection.", concepts: ["SQL", "Data modeling", "Indexes", "Query design"] }
+                  : name.includes("cloud") || name.includes("reliability") || name.includes("monitoring") || name.includes("docker")
+                    ? { title: "Observable web service", brief: "Containerize a small API and add health checks, structured logs, and a basic recovery runbook.", concepts: ["Containers", "Cloud deployment", "Monitoring", "Incident response"] }
+                    : name.includes("machine learning") || name.includes("data analytics") || name.includes("statistics")
+                      ? { title: "Role skills insights", brief: "Analyze a public dataset, document data cleaning, and present a reproducible set of findings.", concepts: ["Python", "Statistics", "Data analysis", "Visualization"] }
+                      : name.includes("security") || name.includes("cryptography")
+                        ? { title: "Secure account service", brief: "Build a small sign-in API with input validation, safe password storage, and rate limiting.", concepts: ["Authentication", "Input validation", "Rate limiting", "Security testing"] }
+                        : name.includes("api") || name.includes("backend") || name.includes("node")
+                          ? { title: "Preparation plan API", brief: "Build an API that stores a student’s role plan and returns the next study milestone.", concepts: ["REST APIs", "Backend development", "Database systems", "Software testing"] }
+                          : { title: `${skill.name} practice lab`, brief: `Build a focused demonstrator where ${skill.name} is central. Document your design choices, tests, and limitations.`, concepts: [skill.name] };
+              if (idea && !ideas.some((item) => item.title === idea.title)) ideas.push({ ...idea, phase: skill.phase, concepts: [skill.name] });
+              return ideas;
+            }, []).slice(0, 6).map((idea) => (
+              <article key={idea.title}><small>{workflow.phases.find((phase) => phase.number === idea.phase)?.title ?? `Phase ${idea.phase}`}</small><h3>{idea.title}</h3><p>{idea.brief}</p><strong>Concepts to apply</strong><div>{idea.concepts.map((concept) => <span key={concept}>{concept}</span>)}</div></article>
+            ))}
+          </div>
         </section>
       )}
       <div className="roadmap-stepper">

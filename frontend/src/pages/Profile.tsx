@@ -1,21 +1,20 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useAuthStore } from "../store/useAuthStore";
 import { API_BASE } from "../apiBase";
+import { getActiveWorkflow, getCompletedCheckpointCount, type Workflow } from "../placementApi";
 import {
-  CheckCircle,
   Award,
   Eye,
   MessageSquare,
   Code2,
-  Github,
+  BarChart3,
 } from "lucide-react";
 import "./Profile.css";
 
 interface UserData {
   username: string;
   joinedAt: string;
-  rank: number;
   reputation: number;
   views: number;
   discuss: number;
@@ -39,46 +38,15 @@ interface UserData {
   };
 }
 
-// Component to render the LeetCode-style activity heatmap
-const Heatmap = ({ data }: { data: Record<string, number> }) => {
-  const days = useMemo(() => {
-    const today = new Date();
-    const result = [];
-    for (let i = 364; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      result.push(d);
-    }
-    return result;
-  }, []);
-
-  return (
-    <div className="heatmap-grid">
-      {days.map((date, idx) => {
-        const dateStr = date.toISOString().split("T")[0];
-        const count = data[dateStr] || 0;
-        let level = 0;
-        if (count > 0) level = 1;
-        if (count >= 2) level = 2;
-        if (count >= 4) level = 3;
-        if (count >= 6) level = 4;
-
-        return (
-          <div
-            key={idx}
-            className={`heatmap-cell level-${level}`}
-            title={`${dateStr}: ${count} submissions`}
-          />
-        );
-      })}
-    </div>
-  );
-};
-
 export default function Profile() {
   const { user } = useAuthStore();
   const [profileData, setProfileData] = useState<UserData | null>(null);
+  const [prepWorkflow, setPrepWorkflow] = useState<Workflow | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getActiveWorkflow().then(setPrepWorkflow).catch(() => setPrepWorkflow(null));
+  }, []);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -132,32 +100,24 @@ export default function Profile() {
     );
   }
 
-  const { stats, totalAvailable } = profileData;
+  const reputation = profileData.reputation ?? 0;
+  const solution = profileData.solution ?? 0;
+  const discuss = profileData.discuss ?? 0;
+  const views = profileData.views ?? 0;
 
-  const TOTAL_QUESTIONS = totalAvailable?.Total || 150;
-  const TOTAL_EASY = totalAvailable?.Easy || 50;
-  const TOTAL_MEDIUM = totalAvailable?.Medium || 75;
-  const TOTAL_HARD = totalAvailable?.Hard || 25;
-
-  const totalSolved = stats?.totalSolved || 0;
-  const solvedPercentage =
-    TOTAL_QUESTIONS > 0 ? Math.round((totalSolved / TOTAL_QUESTIONS) * 100) : 0;
-
-  const rank = profileData.rank || 1240;
-  const reputation = profileData.reputation || 340;
-  const solution = profileData.solution || 22;
-  const discuss = profileData.discuss || 14;
-  const views = profileData.views || 1980;
-
-  const diffEasy = stats?.difficultyBreakdown?.Easy || 0;
-  const diffMedium = stats?.difficultyBreakdown?.Medium || 0;
-  const diffHard = stats?.difficultyBreakdown?.Hard || 0;
-  const totalActiveDays = stats?.totalActiveDays || 34;
-  const maxStreak = stats?.maxStreak || 12;
-  const calendarHeatmap = stats?.calendarHeatmap || {};
+  const phases = prepWorkflow?.phases ?? [];
+  const completedPhases = phases.filter((phase) => phase.progress_percentage >= 100).length;
+  const preparingPhases = phases.filter((phase) => phase.progress_percentage > 0 && phase.progress_percentage < 100).length;
+  const notStartedPhases = Math.max(0, phases.length - completedPhases - preparingPhases);
+  const phaseTotal = phases.length || 1;
+  const preparedAngle = completedPhases / phaseTotal * 100;
+  const preparingAngle = preparingPhases / phaseTotal * 100;
+  const chartBackground = `conic-gradient(#78947b 0 ${preparedAngle}%, #c49a72 ${preparedAngle}% ${preparedAngle + preparingAngle}%, #eadfd2 ${preparedAngle + preparingAngle}% 100%)`;
+  const activePhase = phases.find((phase) => phase.progress_percentage < 100);
+  const checkpointsDone = prepWorkflow ? getCompletedCheckpointCount(prepWorkflow.mode, prepWorkflow.target_id) : 0;
 
   return (
-    <div className="leetcode-profile-container animate-fade-in">
+    <div className="leetcode-profile-container career-profile animate-fade-in">
       {/* Left Sidebar */}
       <aside className="profile-sidebar">
         <div className="user-info-card glass-panel">
@@ -181,26 +141,13 @@ export default function Profile() {
               <p className="username-handle">
                 @{profileData.username.toLowerCase()}
               </p>
-              <div className="rank-info">
-                Rank <span>#{rank.toLocaleString()}</span>
-              </div>
               <p className="text-muted text-xs mt-1">
                 Joined {new Date(profileData.joinedAt).toLocaleDateString()}
               </p>
             </div>
           </div>
 
-          <div className="social-links">
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noreferrer"
-              className="social-link"
-            >
-              <Github size={16} /> github.com/
-              {profileData.username.toLowerCase()}
-            </a>
-          </div>
+          <p className="profile-note">Your practice history and milestones, all in one place.</p>
         </div>
 
         {/* Community Stats Card */}
@@ -237,106 +184,23 @@ export default function Profile() {
 
       {/* Main Content Area */}
       <main className="profile-main">
-        {/* Solved Stats */}
-        <div className="solved-card glass-panel">
-          <div className="circle-progress-container">
-            <svg viewBox="0 0 100 100" className="circle-svg">
-              <circle cx="50" cy="50" r="45" className="circle-bg" />
-              <circle
-                cx="50"
-                cy="50"
-                r="45"
-                className="circle-fill"
-                strokeDasharray="283"
-                strokeDashoffset={283 - (283 * (solvedPercentage || 0)) / 100}
-              />
-            </svg>
-            <div className="circle-content">
-              <span className="solved-count">{totalSolved}</span>
-              <span className="solved-total">/ {TOTAL_QUESTIONS}</span>
-              <span className="solved-label">
-                <CheckCircle size={14} /> Solved
-              </span>
+        <section className="prep-overview glass-panel">
+          <header><span className="prep-overview-icon"><BarChart3 /></span><div><p className="pro-eyebrow">YOUR PREPARATION</p><h2>{prepWorkflow?.title ?? "No preparation plan selected"}</h2></div></header>
+          {prepWorkflow ? <>
+            <div className="prep-summary"><article><small>Currently preparing</small><strong>{activePhase?.title ?? "All phases prepared"}</strong></article><article><small>Prepared</small><strong>{completedPhases} of {phases.length} phases</strong></article><article><small>Plan progress</small><strong>{prepWorkflow.overall_progress}%</strong></article></div>
+            <div className="prep-phase-graph" role="img" aria-label="Preparation progress by roadmap phase">
+              {phases.map((phase) => <div className="prep-phase-row" key={phase.number}><span>{phase.title}</span><div><i style={{ width: `${phase.progress_percentage}%` }} /></div><b>{phase.progress_percentage}%</b></div>)}
             </div>
-          </div>
-
-          <div className="difficulty-bars">
-            <div className="diff-bar-wrapper">
-              <div className="diff-label">Easy</div>
-              <div className="diff-counts">
-                <span>{diffEasy}</span>/{TOTAL_EASY}
+            <section className="prep-pie-section" aria-label="Preparation status summary">
+              <div className="prep-pie-chart" role="img" aria-label={`${completedPhases} phases prepared, ${preparingPhases} in progress, ${notStartedPhases} not started`} style={{ background: chartBackground }}>
+                <div><strong>{prepWorkflow.overall_progress}%</strong><span>overall</span></div>
               </div>
-              <div className="progress-bar-bg">
-                <div
-                  className="progress-bar-fill easy"
-                  style={{
-                    width: `${TOTAL_EASY > 0 ? (diffEasy / TOTAL_EASY) * 100 : 0}%`,
-                  }}
-                ></div>
-              </div>
-            </div>
-            <div className="diff-bar-wrapper">
-              <div className="diff-label">Med.</div>
-              <div className="diff-counts">
-                <span>{diffMedium}</span>/{TOTAL_MEDIUM}
-              </div>
-              <div className="progress-bar-bg">
-                <div
-                  className="progress-bar-fill medium"
-                  style={{
-                    width: `${TOTAL_MEDIUM > 0 ? (diffMedium / TOTAL_MEDIUM) * 100 : 0}%`,
-                  }}
-                ></div>
-              </div>
-            </div>
-            <div className="diff-bar-wrapper">
-              <div className="diff-label">Hard</div>
-              <div className="diff-counts">
-                <span>{diffHard}</span>/{TOTAL_HARD}
-              </div>
-              <div className="progress-bar-bg">
-                <div
-                  className="progress-bar-fill hard"
-                  style={{
-                    width: `${TOTAL_HARD > 0 ? (diffHard / TOTAL_HARD) * 100 : 0}%`,
-                  }}
-                ></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom: Submissions Calendar Heatmap */}
-        <div className="heatmap-card glass-panel">
-          <div className="heatmap-header">
-            <h3>{totalSolved} submissions in the past one year</h3>
-            <div className="heatmap-stats">
-              <span>
-                Total active days: <strong>{totalActiveDays}</strong>
-              </span>
-              <span>
-                Max streak: <strong>{maxStreak} days</strong>
-              </span>
-            </div>
-          </div>
-          <div className="heatmap-wrapper">
-            <Heatmap data={calendarHeatmap} />
-            <div className="heatmap-months">
-              <span>Jan</span>
-              <span>Feb</span>
-              <span>Mar</span>
-              <span>Apr</span>
-              <span>May</span>
-              <span>Jun</span>
-              <span>Jul</span>
-              <span>Aug</span>
-              <span>Sep</span>
-              <span>Oct</span>
-              <span>Nov</span>
-              <span>Dec</span>
-            </div>
-          </div>
-        </div>
+              <div className="prep-pie-legend"><h3>Roadmap status</h3><p><i className="pie-prepared" />Prepared <b>{completedPhases}</b></p><p><i className="pie-preparing" />In progress <b>{preparingPhases}</b></p><p><i className="pie-upcoming" />Not started <b>{notStartedPhases}</b></p><small>Each slice represents one roadmap phase.</small></div>
+            </section>
+            <p className="prep-checkpoint-note">{checkpointsDone} study checkpoints completed in your roadmap.</p>
+            <a className="btn-secondary" href="/workflow">Continue preparation</a>
+          </> : <p className="prep-empty">Choose a role or company in Current Progress to see your preparation graph here.</p>}
+        </section>
       </main>
     </div>
   );

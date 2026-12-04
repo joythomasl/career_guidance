@@ -331,6 +331,58 @@
 .heatmap-cell.level-3 { background: #8bb999; }
 .heatmap-cell.level-4 { background: #6a9e7a; }
 
+/* Career Guide profile visual identity */
+.career-profile { color: var(--text-main); }
+.career-profile .user-info-card,
+.career-profile .community-stats-card,
+.career-profile .solved-card,
+.career-profile .heatmap-card { background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-main); }
+.career-profile .rank-info,
+.career-profile .community-stats-card h3,
+.career-profile .rank-info span,
+.career-profile .stat-value,
+.career-profile .solved-count,
+.career-profile .diff-counts span,
+.career-profile .heatmap-header h3,
+.career-profile .heatmap-stats strong { color: var(--text-main); }
+.career-profile .stat-label,
+.career-profile .diff-label { color: var(--text-secondary); }
+.profile-note { color: var(--text-secondary); font-size: .85rem; }
+.activity-legend { display: flex; justify-content: flex-end; align-items: center; gap: 5px; color: var(--text-muted); font-size: .75rem; }
+.activity-legend .heatmap-cell { display: inline-block; width: 11px; height: 11px; }
+
+.career-profile .prep-overview { display: grid; gap: 22px; padding: 28px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-secondary); }
+.prep-overview > header { display: flex; align-items: center; gap: 14px; }
+.prep-overview-icon { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 12px; background: #f1e7d9; color: #8a6343; }
+.prep-overview h2 { margin-top: 3px; font-size: 1.25rem; }
+.prep-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.prep-summary article { display: grid; gap: 5px; padding: 15px; border: 1px solid var(--border-color); border-radius: 9px; background: #fffcf7; }
+.prep-summary small { color: var(--text-secondary); }
+.prep-summary strong { font-size: .98rem; }
+.prep-phase-graph { display: grid; gap: 15px; }
+.prep-phase-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 2fr) 42px; align-items: center; gap: 12px; font-size: .86rem; }
+.prep-phase-row > div { height: 11px; overflow: hidden; border-radius: 99px; background: #f0e6d8; }
+.prep-phase-row i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #c4a27e, #89aa8d); }
+.prep-phase-row b { color: var(--text-secondary); text-align: right; }
+.prep-checkpoint-note, .prep-empty { color: var(--text-secondary); font-size: .88rem; }
+.prep-overview .btn-secondary { justify-self: start; }
+.prep-pie-section { display: flex; align-items: center; gap: 24px; padding: 20px; border: 1px solid var(--border-color); border-radius: 12px; background: #fffcf7; }
+.prep-pie-chart { display: grid; flex: none; width: 164px; aspect-ratio: 1; place-items: center; border-radius: 50%; }
+.prep-pie-chart > div { display: grid; width: 68%; aspect-ratio: 1; align-content: center; justify-items: center; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-secondary); }
+.prep-pie-chart strong { font-size: 1.55rem; line-height: 1.2; }
+.prep-pie-chart span { color: var(--text-secondary); font-size: .78rem; }
+.prep-pie-legend { display: grid; gap: 8px; }
+.prep-pie-legend h3 { margin-bottom: 2px; font-size: .98rem; }
+.prep-pie-legend p { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: .84rem; }
+.prep-pie-legend p b { margin-left: auto; color: var(--text-main); }
+.prep-pie-legend p i { width: 10px; height: 10px; border-radius: 3px; }
+.pie-prepared { background: #78947b; }
+.pie-preparing { background: #c49a72; }
+.pie-upcoming { background: #eadfd2; }
+.prep-pie-legend small { margin-top: 4px; color: var(--text-muted); }
+@media (max-width: 560px) { .prep-summary { grid-template-columns: 1fr; } .prep-phase-row { grid-template-columns: 1fr 38px; gap: 7px 10px; } .prep-phase-row > div { grid-row: 2; grid-column: 1 / -1; } }
+@media (max-width: 480px) { .prep-pie-section { flex-direction: column; align-items: flex-start; } .prep-pie-chart { align-self: center; width: 145px; } .prep-pie-legend { width: 100%; } }
+
 .heatmap-months {
   display: flex;
   justify-content: space-between;

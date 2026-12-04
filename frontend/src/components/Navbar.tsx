@@ -7,8 +7,11 @@ import {
   Briefcase,
   Code2,
   Compass,
+  Crown,
+  Home,
   LogOut,
   Map,
+  MessageSquareText,
   Network,
   Menu,
   User as UserIcon,
@@ -60,17 +63,19 @@ export default function Navbar() {
     { to: "/admin/interview-review", label: "Admin dashboard", icon: Briefcase },
     { to: "/admin/skill-maps", label: "Role skill maps", icon: Network },
   ] : [
-    { to: "/prepare", label: "Discover", icon: Compass },
-    { to: "/workflow", label: "My plan", icon: Map },
+    { to: "/profile", label: "Profile", icon: UserIcon },
+    { to: "/prepare", label: "Home", icon: Home },
+    { to: "/workflow", label: "Current Progress", icon: Map },
     ...(isAuthenticated ? [{ to: "/prepare-job", label: "Job prep", icon: Briefcase }] : []),
     { to: "/dashboard", label: "Learn", icon: BookOpen },
-    { to: "/practice", label: "Practice", icon: Code2 },
-    ...(isAuthenticated ? [{ to: "/share-interview-question", label: "Share question", icon: BookOpen }] : []),
+    { to: "/practice", label: "DSA Questions", icon: Code2 },
     {
       to: "/companies/chances",
-      label: "Readiness",
+      label: "Company Readiness",
       icon: Briefcase,
     },
+    ...(isAuthenticated ? [{ to: "/share-interview-question", label: "Interview Feed", icon: MessageSquareText }] : []),
+    { to: "/guider-pro", label: "Guide Pro", icon: Crown },
   ];
 
   return (
@@ -78,7 +83,7 @@ export default function Navbar() {
       <div className="sidebar-heading">
         <Link to="/" className="nav-brand" onClick={() => setMenuOpen(false)}>
           <span className="brand-mark" aria-hidden="true"><Compass size={19} /></span>
-          <span>Career Guider</span>
+          <span>Career Guide</span>
         </Link>
 
         <button
@@ -119,12 +124,9 @@ export default function Navbar() {
         <div className="nav-account">
           {isAuthenticated ? (
             <div className="nav-member">
-              <Link to={user?.role === "ADMIN" ? "/admin/interview-review" : "/profile"} className="nav-user" onClick={() => setMenuOpen(false)}>
-                <UserIcon size={18} aria-hidden="true" />
-                <span>{user?.username}</span>
-              </Link>
-              <button type="button" onClick={handleLogout} className="btn-icon" aria-label="Logout" disabled={loggingOut}>
+              <button type="button" onClick={handleLogout} className="nav-logout-button" disabled={loggingOut}>
                 <LogOut size={18} aria-hidden="true" />
+                <span>{loggingOut ? "Logging out…" : "Log out"}</span>
               </button>
             </div>
           ) : (

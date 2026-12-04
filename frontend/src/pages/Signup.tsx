@@ -41,7 +41,7 @@ export default function Signup() {
       <div className="auth-card glass-panel animate-fade-in">
         <h2 className="auth-title">Create your account</h2>
         <p className="auth-subtitle">
-          Save your roadmap and practice progress with Career Guider.
+          Save your roadmap and practice progress with Career Guide.
         </p>
         {error && (
           <div className="auth-error flex-center" role="alert">

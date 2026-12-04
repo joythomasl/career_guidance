@@ -23,6 +23,7 @@ import ReviewInterviewQuestions from "./pages/ReviewInterviewQuestions";
 import JobTargetPrep from "./pages/JobTargetPrep";
 import AdminLogin from "./pages/AdminLogin";
 import AdminSkillMaps from "./pages/AdminSkillMaps";
+import GuiderPro from "./pages/GuiderPro";
 import { useAuthStore } from "./store/useAuthStore";
 import { API_BASE } from "./apiBase";
 import { useEffect, useState } from "react";
@@ -115,6 +116,7 @@ function App() {
             <Route path="/workflow" element={<WorkflowRoadmap />} />
             <Route path="/practice" element={<PracticeHub />} />
             <Route path="/share-interview-question" element={<SubmitInterviewQuestion />} />
+            <Route path="/guider-pro" element={<GuiderPro />} />
             <Route path="/admin/login" element={user?.role === "ADMIN" ? <Navigate to="/admin/interview-review" replace /> : <AdminLogin />} />
             <Route path="/admin" element={<Navigate to="/admin/interview-review" replace />} />
             <Route path="/admin/interview-review" element={user?.role === "ADMIN" ? <ReviewInterviewQuestions /> : <Navigate to="/admin/login" replace />} />
