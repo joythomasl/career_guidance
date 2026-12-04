@@ -1,117 +1,89 @@
 <div align="center">
 
-# [**career_guidance**](https://github.com/joythomasl/career_guidance)
+# Career Guidance
 
-### Find your role. Build your roadmap. Practise for interviews.
+### Find a career direction. Build your skills. Practise with purpose.
 
-![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white&labelColor=172033)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-007F73?style=flat-square&logo=fastapi&logoColor=white)
-![Python](https://img.shields.io/badge/Python-376B96?style=flat-square&logo=python&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6544C7?style=flat-square&logo=vite&logoColor=white)
+Explore software roles, follow a structured roadmap, practise coding questions, and track your preparation for company interviews.
 
-[Explore features](#features) · [See the architecture](#architecture) · [Run locally](#run-locally) · [Developer guide](#developer-guide)
+[Get started](#get-started) | [Explore the app](#what-you-can-do) | [Understand the architecture](#how-the-project-fits-together) | [Contribute](#contributing)
+
+<br />
+
+![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-3178C6?logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Placement_API-009688?logo=fastapi&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-Frontend_build-646CFF?logo=vite&logoColor=white)
 
 </div>
 
-> **“I enjoy building software, but which role should I choose, and what should I learn next?”**
+---
 
-**career_guidance** helps students answer both questions. Start with a career assessment or choose a target company directly. Follow a phased practice plan, work through interview questions and use your progress to decide what to study next.
+## About the project
 
-| Career paths | Quiz scenarios | Company profiles | Roadmap phases |
-| :---: | :---: | :---: | :---: |
-| **12** | **18** | **10** | **4** |
+Career Guidance is a career exploration and interview preparation app for students and early-career developers. Start with a career quiz or choose a role directly, then use its roadmap and practice catalogue to plan what to learn next. Company profiles help you compare your practice history with common interview topics.
 
-These figures describe the bundled [demo data](frontend/public/). The starter catalogue contains 14 practice questions.
+The repository includes a React and TypeScript web app, a FastAPI placement API, an optional Node.js account service, content collection tools, and an isolated code execution service.
 
-## Features
+## What you can do
 
-| | Student experience |
-| --- | --- |
-| 🧭 **Career Compass** | Explore roles through scenarios about interests and working preferences. Use the recommendations as starting points for exploration. |
-| 🗺️ **Personal roadmaps** | Choose a role or company, follow a sequence of topics and swap or skip questions as your priorities change. |
-| 💻 **Coding workspace** | Read a problem, draft a solution and consult video explanations where available. Running submissions requires a configured execution service. |
-| 📊 **Company readiness** | Compare solved work with company profiles, identify missing topics and pick a suggested problem. |
-| 📚 **Practice catalogue** | Explore questions by topic and difficulty. Maintainers can refresh content through the data pipeline and use export utilities for teaching workflows. |
+| Explore | Practise | Track progress |
+| --- | --- | --- |
+| **Career Compass** - answer scenario questions and explore suggested software roles. | **Coding workspace** - work through programming problems and run examples when an execution service is configured. | **Role roadmaps** - follow phased learning plans and adjust the questions you want to practise. |
+| **Role catalogue** - browse paths across frontend, backend, mobile, data, AI, cloud, security, and more. | **Practice catalogue** - find questions by topic and difficulty. | **Company readiness** - compare solved questions and studied topics with company profiles. |
 
-### A walkthrough for your first demo
+### A simple learning loop
 
-Imagine a student who enjoys designing APIs. Select **Backend & Distributed Systems SWE** and open its roadmap.
-
-| Phase | Roadmap milestone | Example study goal |
-| :---: | --- | --- |
-| 01 | Core Algorithmic Foundations | Explain the time complexity of a solution. |
-| 02 | Backend Data Structures | Decide when a hash map would help. |
-| 03 | Distributed Systems Core | Explain how a service handles partial failures. |
-| 04 | Backend Interview Sprint | Practise explaining a solution under time pressure. |
-
-Open a question, review its topics and try swapping it. After recording progress, revisit company readiness to choose the next exercise.
-
-<details>
-<summary><strong>Explore all 12 career paths</strong></summary>
-
-| Area | Available paths |
-| --- | --- |
-| Application development | Frontend and UI Engineering, Full-Stack Product, Mobile App Development |
-| Infrastructure | Backend and Distributed Systems, Cloud/DevOps/SRE, Systems and Low-Level Engineering |
-| Data and AI | AI/ML and Data Science, Data and Platform Engineering |
-| Specialist roles | Cybersecurity, QA and Automation, Game Development, Product and UX Engineering |
-
-See the [roadmap definitions](frontend/public/workflows.json) for individual phases and topics.
-
-</details>
-
-### How readiness is calculated
-
-| Weight | What the [predictor](backend/company_predictor.py) measures |
-| ---: | --- |
-| **55%** | Coverage of company practice problems, weighted by difficulty |
-| **30%** | Overlap between practised topics and the company’s required topics |
-| **15%** | Coverage of core computer science topics |
-
-For example, 60% problem coverage, 80% topic overlap and full core coverage give **72/100**, placing the company in **Within reach**.
-
-> [!NOTE]
-> Scores below 45 are **Stretch targets**, 45 to below 75 are **Within reach**, and 75 or above are **High chance**. These labels describe practice coverage. They do not predict a hiring decision.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    UI["React + TypeScript · Student dashboard"]
-    UI -->|Quiz, roadmaps and progress| API["FastAPI placement service"]
-    UI -->|Bundled content| JSON["Public JSON catalogue"]
-    UI -.->|Optional account features| NODE["Node.js + Hono"]
-    API --> JSON
-    PIPE["Content collection and tagging"] --> JSON
-    API -.-> RUN["Code execution service"]
-    NODE -.-> DB["Prisma + PostgreSQL"]
-    NODE -.-> AI["Groq processing"]
-    classDef ui fill:#312e81,color:#fff,stroke:#818cf8
-    classDef core fill:#115e59,color:#fff,stroke:#2dd4bf
-    classDef extra fill:#334155,color:#fff,stroke:#94a3b8
-    class UI ui
-    class API,JSON,PIPE core
-    class NODE,DB,AI,RUN extra
+```text
+Explore a role  >  Follow its roadmap  >  Practise questions  >  Review your progress
+       ^                                                           |
+       +------------------ Choose what to learn next ---------------+
 ```
 
-Solid arrows show the main data flow. Dashed arrows show optional integrations. The local demo starts the React interface and FastAPI service using the bundled catalogue.
+Bundled demo content lives in [`frontend/public/`](frontend/public/). It includes role workflows, quiz scenarios, company profiles, and practice questions. Counts may change as the catalogue is updated.
 
-## Run locally
+## How the project fits together
 
-Use Git, Python 3.11 or 3.12, and Node.js 22.12+ with npm. The basic demo uses bundled data and needs no database or AI key.
+```mermaid
+flowchart LR
+    Person[Student] --> Web[React + TypeScript app]
+    Web -->|Career, roadmap, progress requests| Placement[FastAPI placement API]
+    Web -->|Bundled demo catalogue| Content[JSON content in frontend/public]
+    Placement --> Content
+    Tools[Scrapers and content pipeline] --> Content
+    Web -. optional account features .-> Accounts[Node.js + Hono service]
+    Accounts -.-> Database[(PostgreSQL via Prisma)]
+    Placement -. optional code execution .-> Executor[Isolated executor service]
+```
+
+The local demo runs the React interface and FastAPI service with bundled content. The account service uses PostgreSQL. Code execution is an optional separately configured service with its own isolation requirements.
+
+## Get started
+
+### Requirements
+
+- Git
+- Python 3.11 or 3.12
+- Node.js 22.12 or later and npm
+
+The basic demo does not require a database, AI key, or executor service.
+
+### 1. Start the placement API
+
+From the repository root, create and install a Python environment, then start FastAPI:
 
 ```powershell
-git clone https://github.com/joythomasl/career_guidance.git
-cd career_guidance
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 .venv\Scripts\python.exe -m uvicorn backend.main:app --reload --port 8000
 ```
 
-On macOS or Linux, use python3 to create the environment and replace the Windows Python path with .venv/bin/python.
+On macOS or Linux, use `python3` to create the environment and `.venv/bin/python` in place of `.venv\Scripts\python.exe`.
 
-Keep the API running. Open a second terminal at the repository root.
+### 2. Start the frontend
+
+Keep the API terminal open. In a second terminal, from the repository root run:
 
 ```sh
 cd frontend
@@ -119,81 +91,53 @@ npm ci
 npm run dev:vite
 ```
 
-Open [the app](http://127.0.0.1:5173). Check [API health](http://127.0.0.1:8000/health) and [interactive API documentation](http://127.0.0.1:8000/docs). Try opening a role roadmap to confirm that questions load.
+Open **http://127.0.0.1:5173**. The API health check is at **http://127.0.0.1:8000/health**, and interactive API documentation is at **http://127.0.0.1:8000/docs**.
 
-## Developer guide
+## Project map
 
-| Location | What to change |
+| Folder | Purpose |
 | --- | --- |
-| [frontend](frontend/README.md) | React views, Zustand state, routing and API configuration |
-| [backend](backend/README.md) | Career matching, roadmap logic, readiness scoring and the separate Hono service |
-| [executor](executor/) | Submission execution |
-| [scraper](scraper/) and [pipeline](pipeline/) | Content collection, normalisation, tagging and verification |
-| [api](api/) and [scripts](scripts/) | Serverless entry point and deployment preparation |
-| [tests](tests/) and [e2e](e2e/) | Python checks and browser flow specifications |
+| [`frontend/`](frontend/) | React interface, routes, state, styles, and bundled public content. |
+| [`backend/`](backend/) | FastAPI placement API and a separate Hono account service with Prisma. |
+| [`executor/`](executor/) | Isolated service for running code submissions. |
+| [`scraper/`](scraper/) | Collect and normalize questions, company tags, and study content. |
+| [`pipeline/`](pipeline/) | Tag, verify, and prepare content for the app. |
+| [`api/`](api/) | Serverless entry point for the placement API. |
+| [`scripts/`](scripts/) | Deployment and maintenance utilities. |
+| [`tests/`](tests/) and [`e2e/`](e2e/) | Python checks and browser-flow specifications. |
+| [`docs/`](docs/) | Setup, deployment, data pipeline, and database guidance. |
 
-<details>
-<summary><strong>API quick reference</strong></summary>
+## Optional services and configuration
 
-All examples use GET. Start FastAPI before opening the local links.
+| Variable | Used by | Purpose |
+| --- | --- | --- |
+| `VITE_PLACEMENT_API` | Frontend | Placement API origin when the API is hosted separately. |
+| `DATABASE_URL`, `DIRECT_URL` | Account service | PostgreSQL connection strings for Prisma. |
+| `JWT_SECRET`, `CORS_ORIGINS` | Account service | Token signing and allowed frontend origins. |
+| `GROQ_API_KEY` | Account service | Optional server-side AI processing. |
+| `JOBWAY_EXECUTOR_URL`, `JOBWAY_EXECUTOR_TOKEN` | Placement API | Optional isolated execution integration. |
 
-| Endpoint | Result |
-| --- | --- |
-| [/health](http://127.0.0.1:8000/health) | Service status |
-| [/api/career/quiz](http://127.0.0.1:8000/api/career/quiz) | Assessment scenarios |
-| [/api/workflows/roles](http://127.0.0.1:8000/api/workflows/roles) | Available career paths |
-| [/api/workflows/role/backend_swe](http://127.0.0.1:8000/api/workflows/role/backend_swe) | Example backend roadmap |
-| [/api/questions](http://127.0.0.1:8000/api/questions) | Practice catalogue |
-| [/api/companies](http://127.0.0.1:8000/api/companies) | Company profiles |
+Follow the [deployment guide](docs/VERCEL_DEPLOYMENT.md) for production configuration and the isolated executor. Keep secrets, private solutions, and hidden tests out of public frontend assets.
 
-</details>
+## Content and deployment
 
-<details>
-<summary><strong>Environment and optional services</strong></summary>
-
-| Setting | Where it belongs |
-| --- | --- |
-| `VITE_PLACEMENT_API` | Frontend API origin for a separate deployment |
-| `DATABASE_URL`, `DIRECT_URL` | PostgreSQL connections for the Prisma service |
-| `JWT_SECRET`, `CORS_ORIGINS` | Account service configuration |
-| `GROQ_API_KEY` | Server-side AI processing |
-
-The [deployment guide](docs/VERCEL_DEPLOYMENT.md) covers API origins, the PostgreSQL upgrade, and isolated execution. The extended service includes Groq processing and Moodle XML utilities. Keep credentials, private solutions and hidden tests outside public assets.
-
-</details>
-
-<details>
-<summary><strong>Verification and testing</strong></summary>
-
-From the repository root, activate the Python environment and run the following checks. Install the Node dependencies in each service before running its tests.
-
-```sh
-python -m unittest discover -s tests
-npm --prefix frontend test
-npm --prefix frontend run typecheck
-npm --prefix frontend run build
-npm --prefix backend ci
-npm --prefix backend test
-```
-
-For a manual smoke test, open Career Compass, select a role, inspect a roadmap and confirm that a practice question opens. Browser scenarios are available in [e2e](e2e/).
-
-</details>
-
-## Data and deployment
-
-- **Refresh practice content** using the [scraper runbook](docs/SCRAPER_RUNBOOK.md). Review generated questions and company tags before publishing.
-- **Deploy the interface and placement API** using the [Vercel guide](docs/VERCEL_DEPLOYMENT.md). Set the frontend API origin and allow the deployed frontend origin on the API.
-- **Enable submissions separately.** Follow the [isolated executor setup](docs/VERCEL_DEPLOYMENT.md#isolated-executor) and supply the private test bank only to the placement API. Execution returns HTTP 503 when isolation or the private bank is unavailable.
+- Use the [scraper runbook](docs/SCRAPER_RUNBOOK.md) to refresh practice content. Review generated questions and company tags before publishing.
+- Use the [Vercel deployment guide](docs/VERCEL_DEPLOYMENT.md) to deploy the frontend and placement API.
+- Code submission execution needs a configured isolated executor and private test bank. The execution endpoint can return HTTP 503 when those services are unavailable.
 
 ## Contributing
 
-Create a branch for one change, run the relevant checks and open a pull request. Include reproduction steps for fixes and screenshots for interface changes. For catalogue updates, identify the source and explain how you verified the entries.
+Create a branch for your change, run the relevant checks, and open a pull request. Include reproduction steps for bug fixes and screenshots for interface changes. For catalogue updates, describe the source and how you verified the entries.
 
----
+## Useful links
+
+- [Deployment guide](docs/VERCEL_DEPLOYMENT.md)
+- [Scraper runbook](docs/SCRAPER_RUNBOOK.md)
+- [Database requirements](docs/DATABASE_REQUIREMENTS.md)
+- [Report an issue](https://github.com/joythomasl/career_guidance/issues)
 
 <div align="center">
 
-**[career_guidance](https://github.com/joythomasl/career_guidance)** · [Report an issue](https://github.com/joythomasl/career_guidance/issues) · [Back to features](#features)
+Made for clearer career choices and more focused practice.
 
 </div>
